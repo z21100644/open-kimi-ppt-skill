@@ -142,6 +142,7 @@ macOS and Linux are unaffected.
 - Element animations: off by default. Add `Require element entrance animations` to the prompt and the agent picks suitable on-slide effects per page.
 - Planning first: discovery → fact sheet → pyramid outline → bento-grid storyboard and wireframe → build; `storyboard.py check` reviews the outline, layout, appendix size and typed page numbers.
 - Component kit and templates: `pptd_kit.py` renders pages from the storyboard; five runnable templates (bright-blue, ink-ivory, sage-mist, ios-glass, clear) switch the whole look with one argument.
+- [Visual layouts and runnable examples](skills/open-kimi-ppt/reference/visual-patterns.md): annotated evidence, process interruptions, scenario comparisons, worked calculations, and chart interpretation.
 - PPTX generation: `pptd2pptx.py` produces the PPTX offline by default, with fade page transitions (separate from on-slide element animations) and speaker notes; with PowerPoint on Windows a final pass embeds fonts and writes the PDF.
 - Visual QA: after the static `lint_pptd.py` checks, PowerPoint or LibreOffice renders every page plus paged overview sheets, and each page is checked (distortion, occlusion, out-of-bounds elements, contrast, layout consistency, text overflow), fixing and re-checking until every page passes.
 - Online editing: view and edit local PPTD projects in a browser, with autosave and configurable slide transitions.

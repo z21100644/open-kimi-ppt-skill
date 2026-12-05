@@ -28,6 +28,7 @@ Read every file and URL the user gave. Read the references a task needs, not all
 | Task | Read |
 |---|---|
 | any new deck | `reference/design-workflow.md` (stages, QA order, feedback table), `reference/storyboard.md` (schema, layouts, commands) |
+| visual-led reading decks, case analysis, decision comparisons, or abstracting supplied slides into reusable layouts | `reference/visual-patterns.md` (page selection, annotated evidence, flow, scenarios, methods and charts) |
 | decorating / polishing / iterating | `reference/decoration.md` (§6 card craft, §9 polish, §10 material, §11 art direction, §12 main vs supporting) |
 | hand-written or converted `.page` files | `reference/pptd.md` §1–§5 (Chart §5 only for charts, §6 only for animations); `reference/shapes.md` for preset shapes |
 | a scenario or preset | `reference/slides_categories.md` → its scenario guide; the preset by ID: glob `reference/design_system/*/<id>/design.md` (the illustrated catalog `theme.md` lives in the repository, not the installed skill) |
@@ -53,6 +54,7 @@ Decks built with `scripts/pptd_kit.py` get valid PPTD from the kit; consult `ppt
 
 **Generate.** Follow `design-workflow.md`: discovery → design brief → facts + pyramid outline → extraction → storyboard + wireframe → decoration → build → QA; its §7 maps feedback (字太小, 單調, 不夠美, 頁數太多, 搞清主次…) to fixes. The outline and page plan live in `plan/storyboard.yaml` (`storyboard.py check` / `wireframe`); content and layout are decided there before styling. Edits, replications and template fills that keep the structure skip the storyboard unless pages are added or moved.
 - Decks over ~5 pages: write `build.py` (kept in the project) on `scripts/pptd_kit.py` — `p.modules(page)` renders storyboard modules. For the helpers (header, card, stat, ring, chart, table, decoration…) run the API index instead of reading the 1,800-line file: `python <skill_dir>/scripts/pptd_kit.py [filter]` prints each signature with one line (plus THEMES / LAYOUTS / SEMANTIC_ICONS). Worked example: `reference/design_system/academic/bright-blue-bento-briefing/sample_build.py`.
+- For a visual-led page, give the image, chart or diagram the largest region when it carries the evidence. Use the adjacent text to identify what to notice, explain the implication or state the limit. See `reference/visual-patterns.md` for executable recipes.
 - Cross-references (「答案在 P5」) come from `Storyboard.page_numbers()`, never typed; quiz answers and other reveals use `p.takeaway(text, reveal="第 1 題答案：B")` (storyboard `reveal:`) so they always appear in the same place; speaker notes go in `page.notes` (Step 5.9).
 - Iterations of a deck go in a new folder each time so versions can be compared.
 

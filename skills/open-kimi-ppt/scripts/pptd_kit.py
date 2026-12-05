@@ -620,6 +620,40 @@ class Page:
         el.update(kw)
         return self.add(el)
 
+    def annotated_image(self, x, y, w, h, src, anchors):
+        """Fit a local image without cropping and place editable numbers at normalized image
+        coordinates (0–1, from the top left). Pair the markers with a list in the same order."""
+        from PIL import Image
+
+        source = Path(src)
+        if source.parent == Path(".") and not source.is_absolute():
+            source = Path("media") / source
+        with Image.open(self.k.out / source) as im:
+            iw, ih = im.size
+        if w <= 0 or h <= 0:
+            raise ValueError("annotated_image: image box must be positive")
+        anchors = list(anchors)
+        if not 1 <= len(anchors) <= 6 or any(len(xy) != 2 or not all(0 <= value <= 1 for value in xy) for xy in anchors):
+            raise ValueError("annotated_image: use 1–6 normalized anchor pairs in the range 0–1")
+        scale = min(w / iw, h / ih)
+        iw, ih = iw * scale, ih * scale
+        size = 34
+        if min(iw, ih) < size:
+            raise ValueError("annotated_image: fitted image is too small for its markers")
+        left, top = x + (w - iw) / 2, y + (h - ih) / 2
+        self.img(left, top, iw, ih, source.as_posix(), fit={"mode": "contain"})
+        for index, (u, v) in enumerate(anchors, 1):
+            px, py = left + u * iw, top + v * ih
+            # Keep even edge markers visible; a leader joins any displaced marker to its anchor.
+            inset = min(size / 2 + 8, iw / 2, ih / 2)
+            cx = min(max(px, left + inset), left + iw - inset)
+            cy = min(max(py, top + inset), top + ih - inset)
+            if (px, py) != (cx, cy):
+                lx, ly = min(px, cx), min(py, cy)
+                self.line(lx, ly, abs(cx - px), abs(cy - py),
+                          f"{px - lx},{py - ly} {cx - lx},{cy - ly}", width=2, color=self.th["white"])
+            self.numdot(cx, cy, size, str(index))
+
     def line(self, x, y, w, h, points, color=None, width=1.5, dash=False, arrow=False):
         """Polyline in its own box: points 'x,y x,y…' in local coordinates; dash and an end arrow optional."""
         el = {"elementId": self._id("l"), "elementType": "line", "bounds": [x, y, max(w, 1), max(h, 1)],

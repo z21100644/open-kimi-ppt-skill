@@ -41,6 +41,27 @@ class GridTest(unittest.TestCase):
 
 
 class StoryboardTest(unittest.TestCase):
+    def test_image_annotations_use_fitted_image_coordinates(self):
+        from PIL import Image
+        from pptd_kit import Kit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            kit = Kit(tmp, total=1)
+            media = Path(tmp) / "media"
+            media.mkdir()
+            Image.new("RGB", (400, 200)).save(media / "scene.png")
+            page = kit.page()
+            page.annotated_image(0, 0, 300, 300, "scene.png", [(0.25, 0.5), (1, 0)])
+            image = page.els[0]
+            self.assertEqual(image["src"], "media/scene.png")
+            self.assertEqual(image["bounds"], [0, 75, 300, 150])
+            labels = [e for e in page.els if e["elementType"] == "text"]
+            self.assertEqual(labels[0]["bounds"], [58, 133, 34, 34])
+            self.assertEqual(labels[1]["bounds"], [258, 83, 34, 34])
+            self.assertTrue(any(e["elementType"] == "line" for e in page.els))
+            with self.assertRaisesRegex(ValueError, "normalized anchor"):
+                page.annotated_image(0, 0, 300, 300, "scene.png", [(1.1, 0)])
+
     def test_fixture_is_clean(self):
         r = run(SCRIPTS / "storyboard.py", "check", FIXTURE / "storyboard.yaml", "--stage", "layout")
         self.assertEqual(r.returncode, 0, r.stdout)
