@@ -2,16 +2,16 @@
 
 The storyboard is the planning artifact a professional deck studio's 策劃師 hands to the designer:
 every page's claim, its supporting points, which facts back it, which layout it uses, and the
-actual draft copy of every block — decided *before* any color, font or decoration. It lives at
+draft copy and exhibit data — settled before final styling, within the chosen template’s visual language. It lives at
 `<project>/plan/storyboard.yaml` next to `plan/facts.md`, and `build.py` reads its decisions
 instead of re-deciding them.
 
-Why a separate stage: content mistakes (no point, wrong order, unsupported number, text that cannot
-fit) are cheap to fix in YAML and expensive to fix after styling. The bento grid is the planning
-vocabulary because modules hold a lot of information per page, recombine freely, and are the layout
-language a model plans most reliably. A module is a layout region, not necessarily a drawn card.
+Keep changes cheap: check the argument, evidence and intended visual change before final styling.
+Record A / Reading, B / Visual Storyboard or C / Fusion in the human plan ([deck mode](../SKILL.md#deck-mode)).
+YAML `brief.mode` still describes the delivery setting. The grid reserves space; one module can hold an
+entire editable scene drawn in `build.py`. The checker can test the envelope, not the scene inside it.
 
-Contents: 1 Facts · 2 Outline (pyramid) · 3 Page plan (bento) · 4 Schema · 5 Commands
+Contents: 1 Facts · 2 Outline (pyramid) · 3 Page plan (composition and grid) · 4 Schema · 5 Commands
 
 ## 1. Fact sheet — `plan/facts.md`
 An auditable evidence table: one row per fact, number, judgement or recommendation, each with a
@@ -44,7 +44,7 @@ Write the outline before any layout. Four rules, each checked by `storyboard.py 
 
 | Rule | In the storyboard |
 |---|---|
-| 結論先行 Answer first | `governing_claim`: one sentence the whole deck proves. Every page `title` is a claim (「六成工單可由既有文件回答，回覆卻平均等 4.5 小時」), not a topic (「現況分析」) |
+| 結論先行 Answer first | `governing_claim`: one sentence the whole deck proves. Use a claim, visible action or consequence for the page `title` (「六成工單可由既有文件回答，回覆卻平均等 4.5 小時」), not a topic (「現況分析」) |
 | 以上統下 Summary above | every part has a `claim` that summarizes its pages; every page has a `takeaway` its modules support |
 | 歸類分組 Group by kind | 2–5 parts; ≤ 5 pages per part; ≤ 5 `points` per page. Items in one group are the same kind of thing (MECE) |
 | 邏輯遞進 Ordered | `order` names the sequencing logic of the parts: time / structure / importance / problem → solution → plan |
@@ -64,8 +64,7 @@ pages a `role` (situation / complication / resolution / bridge / close) when SCR
 Work top-down: governing claim → part claims → page titles → takeaways → points → facts. A page
 whose takeaway you cannot write has no point: merge or cut it. A page with two unrelated conclusions
 splits; pages whose evidence repeats without advancing the argument merge. Each page:
-- is built in evidence order: claim title → main evidence → secondary evidence → interpretation →
-  implication/action (takeaway) → source line; never a chart without a sentence saying what it proves;
+- in A, orders main evidence and interpretation to support the takeaway, with a source line; add a sentence or label explaining what each chart shows. In B, an action and its consequence can carry the claim. In C, pair a decisive frame with the evidence needed to read it;
 - carries its strongest `caveat` when the evidence is partial, directional or estimated;
 - may name its `bridge`: the question the next page answers — if consecutive bridges don't connect,
   the order is wrong.
@@ -77,7 +76,31 @@ Topic-only requests usually follow one of these skeletons — adapt, don't copy:
 - Analysis / decision: question → criteria → options compared → recommendation → risks → next steps
 - Report: result vs target → drivers → issues → actions → asks
 
-## 3. Page plan — bento grid (便當網格)
+## 3. Page plan — composition and planning grid
+
+### What the audience must see
+
+Use the existing `title`, `takeaway`, `facts`, `bridge`, `layout` and `modules` fields as usual.
+For model notes or shot continuity, add an optional human-readable note under `plan/`, keyed to the
+existing page IDs. No new YAML fields or parser behavior are required. These examples use one
+fictional scale demonstration (empty bowl 120 g; bowl plus sample 200 g):
+
+| Mode | Example planning note | Pass on the actual output |
+|---|---|---|
+| A / Reading | Show the setup, weight labels with units, and 200 − 120 = 80 g. Mark the figures as demonstration data. | With notes closed the reader can find both inputs, reproduce the net weight and explain why the bowl is excluded. |
+| B / Visual Storyboard | Build one scale with a fixed bowl, platform, display and Tare button. Script three shots: empty bowl reads 120 g; press Tare with the bowl still in place and the display reads 0 g; add the sample and the display reads 80 g. Maintain identity and framing unless a change reveals a useful detail. | Watch the render without narration. The Tare action and its effect are visible on the same scale. Select and edit a key label or component in the exported PPTX; a flattened photograph alone does not pass. |
+| C / Fusion | Show the 80 g display with one evidence line: 200 g gross − 120 g bowl = 80 g net. Add a Tare inset only if the audience needs that action to understand the result. | The net result is the first read at presentation size, and the comparison still explains it when the presenter is absent. |
+
+For B, define the recurring subject, the fixed parts and the states it can display. Build the subject,
+then block the shots and script together. For each shot record what stays on screen, the incoming state,
+the action, the visible consequence, and what the next shot picks up. Carry a recurring object,
+question or decision cue from the earlier chapters into the key sequence and through to the result;
+review transitions into and out of the sequence as well as its individual frames. On a double-diamond
+page, make each convergence show the evidence considered, the choice, and the output carried forward.
+Render the beginning, turning point and result in the chosen template before expanding the sequence.
+In C reserve high-fidelity modeling for the turns that materially improve understanding.
+
+### Grid and module options
 Each content page picks a layout on the body grid and lists its modules (layout regions) in area order.
 The grid is the planning grid shared with `pptd_kit` (`kit.area`, `kit.layout`):
 
@@ -88,8 +111,7 @@ The grid is the planning grid shared with `pptd_kit` (`kit.area`, `kit.layout`):
 - Module count is free (1–6): one big module for one strong message, more for a dashboard — the
   checker warns above 6. Count the messages first, then pick the layout.
 
-Asymmetric layouts are the default vocabulary — every scenario guide forbids evenly divided
-compositions unless nothing else works:
+Weight regions by the audience's task. A `single` region can hold a continuous scene with no internal divisions:
 
 | Layout | Areas (first = main) | Use for |
 |---|---|---|
@@ -109,10 +131,9 @@ only for genuinely parallel content, with `layout_reason` on the page; the check
 (custom areas of identical size count as even too).
 
 Principles:
-1. Content drives the layout: count the modules first, then pick. Rotate skeletons — the checker
-   warns when two consecutive pages share one, unless they are deliberately parallel pages.
+1. Choose the main exhibit or scene first, then count and place modules. Vary layouts when the page's job changes. The checker may warn about repeated skeletons; for consecutive states, preserve stable framing intentionally and inspect the rendered sequence.
 2. Size encodes importance: the module with `role: main` sits on the largest area, and is not
-   mostly empty (the checker warns below ~30% fill: add extracted evidence or shrink the area).
+   mostly empty without a purpose. The checker estimates fill from the plan; for a model-led composition, verify the actual rendering before changing space reserved for the model.
 3. A module is a self-contained region with its own title and one job. How it is drawn is
    `brief.frame`: `region` (default — open block with a top rule, no container; the scenario guides
    forbid cards by default) or `card` (only when the design system uses cards, e.g.

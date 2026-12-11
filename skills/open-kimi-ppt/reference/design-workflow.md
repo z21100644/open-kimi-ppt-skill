@@ -1,10 +1,6 @@
-# Deck design workflow (discovery → brief → content → extraction → storyboard → decoration → build → QA loop)
+# Deck design workflow
 
-Read this for every *new* deck. It turns "make it look good" into checkable steps, in the order a
-professional deck studio works: a 策劃師 researches, asks, outlines and plans every page; only then
-does a designer style it. The planning artifacts live in `<project>/plan/` (`facts.md`,
-`storyboard.yaml`; schema in `storyboard.md`). The feedback→fix table in §7 is the fastest way to
-respond to a revision request.
+Start with the audience's task and follow the [deck mode](../SKILL.md#deck-mode) chosen in the brief. Evidence, template identity and export checks are shared; what gets designed first differs. Keep the facts in `plan/facts.md` and the page plan in `plan/storyboard.yaml` ([schema](storyboard.md)). See §7 for feedback and revision.
 
 ## 0. Discovery (需求調研: research first, then ask)
 A topic alone ("Dify 企業介紹") does not say who the deck is for or what it must achieve, and
@@ -28,8 +24,7 @@ generic questions get generic answers. So:
 3. **Skip** the questions when the request already fixes audience, goal and length, or brings a full
    document/outline — infer the rest. If the user says not to ask, take the defaults.
    Either way record inferred values in `brief.assumptions` and report them at delivery.
-4. After this single round run every later stage to delivery without approval stops. Stop after the
-   wireframe (§4) only when the user asked to review the outline or layout first.
+4. If the user asks to align requirements or review an outline, model or layout first, stop at that point. Otherwise run the chosen route to delivery.
 
 ## 1. Design brief (decide before any page exists)
 Fix these parameters from the request and the §0 answers, and write them to `storyboard.yaml`
@@ -38,14 +33,21 @@ Fix these parameters from the request and the §0 answers, and write them to `st
 | Parameter | Options | Drives |
 |---|---|---|
 | Audience | experts / informed public / general public | register, glossing, chart complexity |
-| Mode | live talk / reading deck / hybrid (presented by someone who is not the author) | text density |
-| Duration | minutes | page budget ≈ 1 page per minute (+ appendix), never more |
+| Delivery setting | live talk / independent reading / hybrid | viewing distance, presenter support, and what must remain on the slide |
+| Duration | minutes | honor the user's time and page count; otherwise estimate from pace and deck mode |
 | Min font | default 18px for reading/hybrid decks, 24px for large rooms | every text box |
 | Register | academic / professional-accessible / casual | wording, titles |
 | Output | PPTD + PPTX (+ PDF) | export path |
 
-"Hybrid" is common for thesis preliminary reports and team briefings: the presenter needs the full
-reasoning on the slide, so pages must be *dense but refined* (see §3).
+### Choose the design route
+
+Record one route and why in the existing `brief.assumptions` prose. Delivery setting and theme are separate: a hybrid talk can use A, B or C. Individual pages can borrow another route's technique without changing the whole deck.
+
+| Route and audience task | Order of work after the brief | First proof to render and review |
+|---|---|---|
+| **A / Reading · 高密度閱讀型圖文**: independently read, compare and verify | Evidence → claim → exhibit that shows the relationship → labels, source, scope and interpretation → page sequence. Use [visual patterns](visual-patterns.md) for annotated evidence, comparisons and worked examples. | One dense representative page with notes closed. A reader can explain the conclusion, point to a supporting mark, and find its source or decision-changing condition. |
+| **B / Visual Storyboard · 視覺特化高精度建模分鏡**: understand one subject through successive states | Define a recurring subject and its editable parts → build one detailed reference model → plan the script and visible change in each shot together → test the sequence → expand. Use photos for context and native elements for important editable model parts and labels. | Render start, turning point and result. With narration muted, a viewer can recognize the same subject, identify the trigger and see its effect. Confirm that stable values and identity survive intended reframing. |
+| **C / Fusion · 極簡俐落融合**: follow the visual live and still understand the decision later | Pick the deciding moment → compose a dominant model view or evidence graphic → attach just the comparison or condition needed → send secondary derivation to appendix or notes. | A representative page focuses attention at projection size; with notes closed it still shows the evidence needed to explain the decision. |
 
 Deck language: the user's explicit choice > the source material's main language > the conversation
 language. Don't spend a question on it unless sources are multilingual with no main language or
@@ -71,7 +73,7 @@ conflict with the user's instruction; record per-page or per-section exceptions 
 6. Run `storyboard.py check … --stage outline` and fix every error.
 
 ## 3. Extraction pass (「PPT 換頭術」: keep the information, refine the form)
-Never delete information to make a page pretty; convert it:
+Use these conversions when they clarify a relationship, especially in A. In B start from the editable model and state sequence; in C retain the exhibit and evidence that explain the decision. Preserve source facts; use notes or an appendix for support that does not change the slide's meaning.
 
 | Raw text | Becomes |
 |---|---|
@@ -85,20 +87,13 @@ Never delete information to make a page pretty; convert it:
 | timeline / literature | year + subject + method pill + one-line finding |
 | key conclusion | the 重點 takeaway bar |
 
-## 4. Storyboard pass (策劃稿: layout + draft copy, no styling yet)
-1. For every content page choose a bento `layout` and list its `modules` (`storyboard.md` §3):
-   module count first, then the layout; main message on the largest area; vary adjacent pages.
-2. Write the real draft copy into each module (`text`, or `data` for stats) — §3's extraction decides
-   each module's `kind`. Size text to its box now: the checker fits copy at `min_font`; on failure cut
-   words, split into 2-line `<p>` units, or change the layout.
+## 4. Storyboard pass (map claims or shots to pages)
+1. Choose the exhibit (A), shot and state change (B), or focal view and evidence cue (C) before assigning regions. Record purpose and real content in the existing storyboard (`storyboard.md` §3). Use a named layout for compatible pages; use custom composition within template margins where model and scene geometry need it.
+2. Write real draft copy and exhibit data in the existing `text` and `data` fields. For model-led pages, link the relevant state to its visible labels and speaker cue in a companion planning note. At the chosen reading size fix a fit problem by rewording, reflowing, or changing the layout.
 3. Covers and section dividers stay low-density and title-led — no KPI cards or dashboards on a
    cover unless the user asks. Content density comes from the plan, never from smaller type.
-4. Run `storyboard.py check … --stage layout`, then render the grayscale wireframe
-   (`storyboard.md` §5) and review its overview: rhythm across pages, hierarchy within each page,
-   density, empty or overcrowded cards. Fix the storyboard and re-render until clean.
-5. **Decoration pass** (`decoration.md`): decide card mode or block mode, pick 2–3 deck motifs
-   (`brief.decor`), and name each page's visual anchor and supporting marks (`decor`). A page whose
-   main module is text gets an extracted anchor (big number, pictogram, photo, diagram).
+4. Run `storyboard.py check … --stage layout`, then render the grayscale wireframe (`storyboard.md` §5). Check reading order, adjacent shots and crowded regions. The wireframe checks placement, not model fidelity or legibility over a photo. Render the representative proof for the route in §1 before expanding to the full deck.
+5. **Decoration pass** (`decoration.md`): keep the template’s material, typography and palette. Use visual motifs when they direct attention or connect pages. Give a model, scene or evidence graphic that already holds the focus room to carry it.
 
 ## 5. Build (apply the design to the storyboard)
 1. Pick the design system (user-named preset, or self-directed). For a data briefing the runnable
@@ -106,9 +101,7 @@ Never delete information to make a page pretty; convert it:
    (ESG, education), `ios-glass` (modern public talk, tech briefing), `clear` (premium, restrained public talk) under
    `design_system/academic/*-briefing` — use one only when specified or when the
    user approves it; it is then one argument, `Kit(..., theme="ink-ivory")`.
-2. For decks > 5 pages write `build.py` on `scripts/pptd_kit.py`. Load `plan/storyboard.yaml`; the
-   standard content page is four calls, and only special pages (cover, dividers, custom visuals)
-   need hand-placed elements:
+2. For decks > 5 pages write `build.py` on `scripts/pptd_kit.py` and load `plan/storyboard.yaml`. The four-call pattern below is for standard modular pages. For model shots, reuse the same editable component construction and change only the state or intentional framing indicated in the storyboard:
    ```python
    p = kit.page(); p.header(part_no, pg["title"], sub)
    p.modules(pg, frame=brief.get("frame", "region"))   # every module in its area, storyboard copy/data
@@ -131,7 +124,7 @@ python scripts/lint_pptd.py deck/deck.pptd --min-font 18      # static: bounds, 
 python scripts/pptd2pptx.py deck/deck.pptd --force            # offline PPTX
 python scripts/render_pptx.py deck/deck.pptx --cols 2         # PowerPoint (or LibreOffice) → PNG + overview + PDF
 ```
-Read the `overview-<k>.jpg` sheets (6 slides each; `overview.jpg` for decks of 8 slides or fewer), then full-resolution `pages/<n>.png` for anything suspicious. Known defect list:
+Read the `overview-<k>.jpg` sheets (6 slides each; `overview.jpg` for decks of 8 slides or fewer), then review key pages at full resolution. Repeat the §1 route check on the actual export: for A, trace a claim to its labeled exhibit with notes closed; for B, compare start, turning point and result, and select and change a meaningful model part or label in a separate copy of the PPTX; for C, confirm both projected focus and deciding evidence with notes closed. Fix the exhibit, model or composition before adjusting decoration. Known defect list:
 - orphan last line (1–2 chars) or a line starting with 。，、 → reword / widen / `<p>` split
 - text inside ring holes clipping the ring → caption below the ring
 - bar chart drops every other category label (rows < 1.5 × font size) → fewer rows
@@ -168,23 +161,23 @@ overflow, collisions and unreadable text must be fixed before review.
 | Feedback | Fix |
 |---|---|
 | 字太小 / font too small | raise the floor (18+) in kit + lint; recompute box capacities; cut words, never shrink |
-| 單調 / 沒設計感 / 沒有圖文並茂 | run §3 extraction on every page, then the decoration pass (`decoration.md`): one visual anchor per page, rings/stats/pictograms, relevant photos, deck motifs; vary archetypes; hero cards only in card mode |
-| 太素 / 不夠美 / 沒有圖塊 | decoration pass (`decoration.md`): fix every `plain` page, add 2–6 supporting marks per content page, bands and motifs on cover / dividers / closing; offer card mode if the user wants cards |
+| 單調 / 沒設計感 / 沒有圖文並茂 | diagnose by route: restore an evidence-bearing exhibit in A, build the missing object or state change in B, or connect the decisive cue to the main visual in C; then revisit decoration |
+| 太素 / 不夠美 / 沒有圖塊 | inspect the chosen template and hierarchy first; add a mark, crop or surface when it clarifies an object, action or relationship |
 | 不夠精緻 / 數字太多看不出重點 / 每頁長得一樣 / 沒有收尾 | polish (`decoration.md` §9): one hero number per page (`hero: true`), one colour and one icon per meaning (`brief.colors`, semantic icon names), a breather page or hero band every ~4 pages, icons on headings and first-level items only, a closing page, subtitles and takeaways cut to one clause |
 | 沒有 vN 好 / 質感不對 / 想要更現代（給了參考，如 iOS 27） | material pass (`decoration.md` §10): keep vN's layout and graphics, change the material only — `theme="ios-glass"` or single tokens (ground, card fill / rim / radius / shadow, icon tiles, tinted capsules, large-title header); never answer with heavier colour blocks; build each iteration as a new folder so versions can be compared |
-| 風格不統一 / 質感廉價 / 太平 | art direction (`decoration.md` §11): write the rule set down and pass every element through it; restore same-hue tonal transitions (§10.6) — never "flat only"; or start from `theme="clear"` |
+| 風格不統一 / 質感廉價 / 太平 | write down the chosen template’s color, type, surface and image treatment then apply it deck-wide; for B check the model across scenes and for C keep a consistent restrained composition |
 | 自我迭代 / 再最佳化 | self-review (`decoration.md` §10.5): every decoration carries data or links pages; then UI/UX — header and progress, title-to-body separation, one gutter for cards and takeaway, every block in the same material; render and lint each round to 0 warnings |
-| 沒有原稿（或範例）有設計感 / 卡片很空 | card craft (`decoration.md` §6): compose each card from 2–3 element kinds with dashed rules (`kind: stack`), one gradient feature card per page, a deck-wide color legend (`brief.colors`) applied to numbers, groups and pills, finishing details (pills, tags, target ticks, photo rules, cover arc); compare against the reference page by page and fix every `sparse` card |
+| 沒有原稿（或範例）有設計感 / 卡片很空 | open an actual `sample_build.py` or worked page and compare the composition, scale and focal order; improve card craft (`decoration.md` §6) where cards are intended, otherwise fix the main visual or evidence hierarchy |
 | 附錄太多 / 搞清主次 / 重點被淹沒 | main vs supporting (`decoration.md` §12): appendix ≈ 3 pages (glossary, data, methods & sources on one page), method pages folded into one "checks hold" page, one point per side card, a findings summary page with 「發現 N」 markers, reveals in one place, one vocabulary |
 | 重新審查 / 整體呈現再迭代 | review pass (`decoration.md` §12.2): 2×2 sheets of every page, a per-page list (lead number, takeaway, vocabulary, reveals, typed page numbers, repeated numbers), fixed in one build |
 | 圖看不懂 / 點疊在一起 / 標籤擠成一團 | readable charts (`decoration.md` §12.1): ticks, labelled average lines, corner quadrant names, coinciding points as one labelled point, `free_spot` labels or numbered markers + roster card, lines broken behind labels |
 | 需要講稿 / 現場報告 | speaker notes: `notes:` per page in the storyboard, `page.notes` in `build.py` (SKILL.md Step 5.9); one paragraph per page with the page's own numbers |
-| 要密集閱讀文字 | keep full sentences in 2-line units under each extracted number; add 重點 bar |
+| 要密集閱讀文字 | apply A: put the claim, labeled exhibit, interpretation and decision-changing condition on the page; retain a source locator and move secondary calculations to the appendix |
 | 頁數太多 | merge in `storyboard.yaml` to the §1 page budget; combine adjacent small topics into a `split` page |
 | 邏輯不清 / 重點不明 | revisit §2: governing claim, part claims, claim titles; re-run the outline check |
 | 卡片對比不好 | tinted canvas, border, shadow, title band, underline accent |
 | 太白話 / too colloquial | §2.4 register: technical term + gloss, claim titles, remove questions/exclamations |
-| 整體布局 | header with chapter progress, fixed body box, takeaway bar, consistent card grid |
+| 整體布局 | keep the chosen template’s visual identity; let the exhibit, shot or decision cue set the page hierarchy (§1, §4) |
 
 ## 8. Delivery
 Deliver the PPTD project folder (+ `build.py` and `plan/` with `facts.md` and `storyboard.yaml`), the
