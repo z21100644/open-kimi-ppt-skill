@@ -193,6 +193,8 @@ the finish after the underlying composition is approved.
    versions of an approved deck were judged cheap; cross-hue or high-contrast gradients read loud.
 
 ## 11. Art direction — one rule set, written down
+
+Use [visual direction](visual-direction.md) to decide composition, asset roles and model detail before refining the surface.
 A deck assembled from several looks (one version's graphics, another's material, a third's
 restraint) still reads as a collage until every element passes one rule set. Write it down before
 the next iteration (`plan/art-direction.md`) and check each element against it:

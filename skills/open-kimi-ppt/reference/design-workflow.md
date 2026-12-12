@@ -90,7 +90,7 @@ Use these conversions when they clarify a relationship, especially in A. In B st
 | key conclusion | the 重點 takeaway bar |
 
 ## 4. Storyboard pass (map claims or shots to pages)
-1. Choose the exhibit (A), shot and state change (B), or focal view and evidence cue (C) before assigning regions. Record purpose and real content in the existing storyboard (`storyboard.md` §3). Use a named layout for compatible pages; use custom composition within template margins where model and scene geometry need it.
+1. For visual-led work, use [visual direction](visual-direction.md) to choose a composition and asset treatment before decoration. Then choose the exhibit (A), shot and state change (B), or focal view and evidence cue (C) before assigning regions. Record purpose and real content in the existing storyboard (`storyboard.md` §3). Use a named layout for compatible pages; use custom composition within template margins where model and scene geometry need it.
 2. Write real draft copy and exhibit data in the existing `text` and `data` fields. For model-led pages, link the relevant state to its visible labels and speaker cue in a companion planning note. At the chosen reading size fix a fit problem by rewording, reflowing, or changing the layout.
 3. Covers and section dividers stay low-density and title-led — no KPI cards or dashboards on a
    cover unless the user asks. Content density comes from the plan, never from smaller type.

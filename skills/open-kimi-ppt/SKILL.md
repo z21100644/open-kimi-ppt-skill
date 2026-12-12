@@ -29,6 +29,7 @@ Read every file and URL the user gave. Read the references a task needs, not all
 |---|---|
 | any new deck | `reference/design-workflow.md` (stages, QA order, feedback table), `reference/storyboard.md` (schema, layouts, commands) |
 | reading decks, visual storyboards, fusion decks, case analysis, decision comparisons, or abstracting supplied slides into reusable layouts | `reference/visual-patterns.md` (page selection, annotated evidence, flow, scenarios, methods and charts) |
+| high-fidelity visual modeling, art-direction feedback, image-led or fusion proof | `reference/visual-direction.md` (reference analysis, composition, editable modeling and visual critique) |
 | decorating / polishing / iterating | `reference/decoration.md` (§6 card craft, §9 polish, §10 material, §11 art direction, §12 main vs supporting) |
 | hand-written or converted `.page` files | `reference/pptd.md` §1–§5 (Chart §5 only for charts, §6 only for animations); `reference/shapes.md` for preset shapes |
 | a scenario or preset | `reference/slides_categories.md` → its scenario guide; the preset by ID: glob `reference/design_system/*/<id>/design.md` (the illustrated catalog `theme.md` lives in the repository, not the installed skill) |
