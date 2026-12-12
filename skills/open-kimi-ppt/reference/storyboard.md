@@ -91,14 +91,19 @@ fictional scale demonstration (empty bowl 120 g; bowl plus sample 200 g):
 | B / Visual Storyboard | Build one scale with a fixed bowl, platform, display and Tare button. Script three shots: empty bowl reads 120 g; press Tare with the bowl still in place and the display reads 0 g; add the sample and the display reads 80 g. Maintain identity and framing unless a change reveals a useful detail. | Watch the render without narration. The Tare action and its effect are visible on the same scale. Select and edit a key label or component in the exported PPTX; a flattened photograph alone does not pass. |
 | C / Fusion | Show the 80 g display with one evidence line: 200 g gross − 120 g bowl = 80 g net. Add a Tare inset only if the audience needs that action to understand the result. | The net result is the first read at presentation size, and the comparison still explains it when the presenter is absent. |
 
-For B, define the recurring subject, the fixed parts and the states it can display. Build the subject,
-then block the shots and script together. For each shot record what stays on screen, the incoming state,
-the action, the visible consequence, and what the next shot picks up. Carry a recurring object,
-question or decision cue from the earlier chapters into the key sequence and through to the result;
-review transitions into and out of the sequence as well as its individual frames. On a double-diamond
-page, make each convergence show the evidence considered, the choice, and the output carried forward.
-Render the beginning, turning point and result in the chosen template before expanding the sequence.
-In C reserve high-fidelity modeling for the turns that materially improve understanding.
+For B, and for model-led sequences in C, record each shot’s incoming state, visible action or trigger,
+effect and handoff to the next shot. Reuse a single detailed model: list fixed geometry and identity
+(e.g. same handset and order) separately from changing values, control states, visible labels and
+framing. Link each shot to its page ID and speaker cue. Check the sequence without narration, including
+its entry and exit. Keep decision-bearing labels and controls editable; a photo may carry texture
+or context, but cannot substitute for the editable model.
+
+Across modes, when a design method is assessed, make evidence → alternative → criterion → decision
+→ next test visible on the relevant pages. For a double diamond, show both the redefined problem
+and the chosen intervention; label scenarios, observations and future tests distinctly. Example:
+parcel handoff errors shift the question from “who misread the label?” to “what is missing at pickup?”
+Compare training, a shelf marker and a scan preview. The preview exposes a mismatch before handoff.
+Propose a same-order test of both screens; do not label it as a result.
 
 ### Grid and module options
 Each content page picks a layout on the body grid and lists its modules (layout regions) in area order.

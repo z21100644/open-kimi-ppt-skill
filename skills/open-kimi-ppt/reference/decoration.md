@@ -169,15 +169,14 @@ one designed object. They are defaults: the storyboard check and lint report the
    keywords, not sentences. Numbers come out of sentences into stats. Symbols replace connectives
    (→ ＝ × ≈ ▲ ▼ ≠ ✓). Break two-line subtitles between phrases with `<p>` — never inside a word.
 
-## 10. Material — iterate the surface, keep the layout
-Learned from iterating a deck the user already liked: a version with heavy colour blocks and
-translucent shapes lost to the original; the version that kept every layout and changed only the
-material (iOS 27-style glass) won. Material and layout are separate axes — change one at a time.
+## 10. Material — iterate the surface when the surface is the problem
+Separate layout, information hierarchy and component detail from the finish. A material pass changes
+the finish after the underlying composition is approved.
 
-1. **When the user prefers an earlier version, keep its layout.** Ask (or take) a reference
-   direction for the surface ("iOS 27", "Material You", "paper") and change only material tokens:
-   ground, card fill / rim / radius / shadow, icon container, capsule style, header, takeaway.
-   Theme `ios-glass` is the glass set; a dict theme over any preset changes single tokens.
+1. **Carry forward the approved layers.** Follow the reference decisions in [the workflow](design-workflow.md#1-design-brief-decide-before-any-page-exists).
+   For texture, lighting or depth alone, keep the approved geometry and tune the ground, fill, rim,
+   shadow or icon finish. Use `ios-glass` only when it fits the chosen direction; a theme swap does not
+   resolve missing evidence, a generic model or a rejected layout.
 2. **Calm glass, not transparency for its own sake.** Cards near-opaque (≈ 86–96% white, top-lit),
    a bright rim, a soft deep shadow; translucency only where no copy sits (lint `deco`); one tinted
    feature surface per page. Heavy colour blocks behind the content fight the glass.

@@ -2,7 +2,6 @@
 
 [简体中文](README.md) | [English](README_EN.md)
 
-[![npm version](https://img.shields.io/npm/v/open-kimi-ppt-skill)](https://www.npmjs.com/package/open-kimi-ppt-skill)
 [![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
 
 An unofficial presentation skill for AI coding agents, reverse-engineered from Kimi Slides. It lets your agent create, edit, replicate, read, and export PPT/PPTX files. Each run produces by default: an editable PPTD project, and an offline-generated PPTX with fade page transitions (fonts embedded when PowerPoint is installed on Windows) plus a PDF. On-slide element animations and [preset themes](theme_EN.md) are supported, and a local in-browser PPTD editor is included for viewing and editing projects. Works with Codex, Claude Code, Cursor, WorkBuddy, and any agent that supports the SKILL.md format.
@@ -13,38 +12,38 @@ An unofficial presentation skill for AI coding agents, reverse-engineered from K
 ## Install
 
 > [!IMPORTANT]
-> This repository is the offline, planning-first edition from 1.0 on (forked from upstream open-kimi-ppt-skill 1.2.0) and is **not published to npm** — `npx open-kimi-ppt-skill` below installs the upstream version. To install this edition, run `node bin/open-kimi-ppt-skill.js install -y` in the repository root (or add `--target <your agent's skills directory>`, e.g. `~/.claude/skills`); the local editor also starts from the repository with `node bin/open-kimi-ppt-skill.js serve`. Release notes are in [CHANGELOG_EN.md](CHANGELOG_EN.md).
+> This repository is the offline, planning-first edition from 1.0 on (forked from upstream open-kimi-ppt-skill 1.2.0) and is **not published to npm** — `npx open-kimi-ppt-skill` installs the upstream version. To install this edition, run `node bin/open-kimi-ppt-skill.js install -y` in the repository root (or add `--target <your agent's skills directory>`, e.g. `~/.claude/skills`); the local editor also starts from the repository with `node bin/open-kimi-ppt-skill.js serve`. Release notes are in [CHANGELOG_EN.md](CHANGELOG_EN.md).
 
-Node.js 18 or later is required. **Install with `npx` — do not clone the repository**: the repo ships many images and is heavy, while `npx` only fetches the packaged skill files. The default location is the shared directory `~/.agents/skills/open-kimi-ppt` (Windows: `%USERPROFILE%\.agents\skills\open-kimi-ppt`), which most agents discover with a single install.
+Node.js 18 or later is required. Check out the intended branch or commit, then run the following commands from the repository root. The default location is the shared directory `~/.agents/skills/open-kimi-ppt` (Windows: `%USERPROFILE%\.agents\skills\open-kimi-ppt`), which most agents discover with a single install.
 
 ### Option 1: Ask your agent (recommended)
 
-Say "Install the open-kimi-ppt skill for me with npx", or have it run:
+Say "Install the open-kimi-ppt skill for me from this checkout", or have it run:
 
 ```bash
-npx open-kimi-ppt-skill@latest install -y
+node bin/open-kimi-ppt-skill.js install -y
 ```
 
-**WorkBuddy users**: WorkBuddy can't discover the shared directory. Say "Install the open-kimi-ppt skill for me with npx into WorkBuddy", or have it run:
+**WorkBuddy users**: WorkBuddy can't discover the shared directory. Say "Install the open-kimi-ppt skill for me from this checkout into WorkBuddy", or have it run:
 
 ```bash
 # macOS / Linux
-npx open-kimi-ppt-skill@latest install --target ~/.workbuddy/skills
+node bin/open-kimi-ppt-skill.js install --target ~/.workbuddy/skills
 # Windows
-npx open-kimi-ppt-skill@latest install --target %USERPROFILE%\.workbuddy\skills
+node bin/open-kimi-ppt-skill.js install --target %USERPROFILE%\.workbuddy\skills
 ```
 
 ### Option 2: Manual install
 
 ```bash
 # Interactive checklist (space to select, Enter to confirm)
-npx open-kimi-ppt-skill install
+node bin/open-kimi-ppt-skill.js install
 
 # Non-interactive: shared directory only
-npx open-kimi-ppt-skill install -y
+node bin/open-kimi-ppt-skill.js install -y
 
 # All detected agent skill directories (missing ones are skipped)
-npx open-kimi-ppt-skill install --all
+node bin/open-kimi-ppt-skill.js install --all
 ```
 
 Directories detected by `--all` and the interactive checklist: `~/.agents/skills`, `~/.codex/skills`, `~/.claude/skills`, `~/.cursor/skills`, `~/.workbuddy/skills`.
@@ -54,16 +53,18 @@ Directories detected by `--all` and the interactive checklist: `~/.agents/skills
 Start with the shared directory instead of installing once per agent. If a specific agent can't discover the skill there, pass its directory explicitly (`--target` may be repeated; on Windows use `%USERPROFILE%` instead of `~`):
 
 ```bash
-npx open-kimi-ppt-skill@latest install --target ~/.codex/skills --target ~/.claude/skills
+node bin/open-kimi-ppt-skill.js install --target ~/.codex/skills --target ~/.claude/skills
 ```
 
 ### Update
 
-Run `npx open-kimi-ppt-skill@latest install -y` again to overwrite the local installation; if you originally used `--target` / `--all`, pass the same flags. Updating only replaces the skill files and does not touch PPTD / PPTX projects you already generated.
+Run `node bin/open-kimi-ppt-skill.js install -y` again to overwrite the local installation; if you originally used `--target` / `--all`, pass the same flags. Updating only replaces the skill files and does not touch PPTD / PPTX projects you already generated.
 
 ## Usage
 
 ### Generate a presentation with your agent
+
+Choose reading, high-fidelity visual storyboard, or fusion. See the [design workflow](skills/open-kimi-ppt/reference/design-workflow.md) for the brief and first rendered proof.
 
 Once installed, just describe what you need. By default you get both the complete, editable PPTD project directory and the matching PPTX file. PPTX generation is skipped only when you explicitly ask for PPTD-only output.
 
@@ -96,30 +97,30 @@ Use open-kimi-ppt to create a Xiaomi YU7 intro PPT, with images as backgrounds f
 Require element entrance animations.
 ```
 
-See the sample deck at [example/xiaomi-yu7-ppt-animation](example/xiaomi-yu7-ppt-animation) (PPTD project + PPTX; open with `npx open-kimi-ppt-skill serve` to preview animations).
+See the sample deck at [example/xiaomi-yu7-ppt-animation](example/xiaomi-yu7-ppt-animation) (PPTD project + PPTX; open with `node bin/open-kimi-ppt-skill.js serve` to preview animations).
 
 ### Edit online and export manually
 
 Prefer asking your agent to start the local editor, for example:
 
 ```text
-Run npx open-kimi-ppt-skill serve for me.
+Run node bin/open-kimi-ppt-skill.js serve for me.
 ```
 
 Or run it yourself in a terminal:
 
 ```bash
-npx open-kimi-ppt-skill serve
+node bin/open-kimi-ppt-skill.js serve
 ```
 
 Then open <http://127.0.0.1:55173/> and choose a complete project folder containing the `.pptd` manifest, `pages/`, and `media/` to view and edit it in the browser (the editor's PPTX export depends on Kimi's online service, which currently fails; agents generate the PPTX offline with `pptd2pptx.py`). The bundled [example/dji-pocket4](example/dji-pocket4) project — a complete 18-page deck — is ready to open for a quick tour.
 
 ```bash
 # Open the browser after startup
-npx open-kimi-ppt-skill serve --open
+node bin/open-kimi-ppt-skill.js serve --open
 
 # Use another port
-npx open-kimi-ppt-skill serve --port 56000
+node bin/open-kimi-ppt-skill.js serve --port 56000
 ```
 
 Writable folder access requires a Chromium-based browser with the File System Access API. Other browsers fall back to read-only folder upload. Press `Ctrl+C` to stop the server.

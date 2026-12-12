@@ -2,7 +2,6 @@
 
 [简体中文](README.md) | [English](README_EN.md)
 
-[![npm version](https://img.shields.io/npm/v/open-kimi-ppt-skill)](https://www.npmjs.com/package/open-kimi-ppt-skill)
 [![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
 
 逆向 Kimi Slides 实现的非官方演示文稿 Skill，让 AI Coding Agent 可以创建、编辑、复刻、读取并导出 PPT/PPTX。每次生成默认产出：可继续编辑的 PPTD 项目，以及离线生成、带淡入淡出翻页切换的 PPTX（Windows 装有 PowerPoint 时内嵌字体）和 PDF。支持页内元素动画和[预设主题](theme.md)，附带本地浏览器编辑器，可查看与编辑 PPTD 项目。支持 Codex、Claude Code、Cursor、WorkBuddy 等任何兼容 SKILL.md 规范的 Agent。
@@ -13,38 +12,38 @@
 ## 安装
 
 > [!IMPORTANT]
-> 本仓库是 1.0 起的离线、规划优先分支版本（fork 自上游 open-kimi-ppt-skill 1.2.0），**没有发布到 npm**——下文的 `npx open-kimi-ppt-skill` 会装到上游版本。安装本分支请在仓库根目录执行 `node bin/open-kimi-ppt-skill.js install -y`（或加 `--target <Agent 的 skills 目录>`，例如 `~/.claude/skills`），本地编辑器也可用 `node bin/open-kimi-ppt-skill.js serve` 启动；版本记录见 [CHANGELOG.md](CHANGELOG.md)。
+> 本仓库是 1.0 起的离线、规划优先分支版本（fork 自上游 open-kimi-ppt-skill 1.2.0），**没有发布到 npm**——`npx open-kimi-ppt-skill` 会装到上游版本。安装本分支请在仓库根目录执行 `node bin/open-kimi-ppt-skill.js install -y`（或加 `--target <Agent 的 skills 目录>`，例如 `~/.claude/skills`），本地编辑器也可用 `node bin/open-kimi-ppt-skill.js serve` 启动；版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 
-需要 Node.js 18 或更高版本。**请用 `npx` 安装，不要 clone 仓库**：仓库图片多、体积大，`npx` 只取打包后的 Skill 文件。默认装到共享目录 `~/.agents/skills/open-kimi-ppt`（Windows 为 `%USERPROFILE%\.agents\skills\open-kimi-ppt`），多数 Agent 装一次即可发现。
+需要 Node.js 18 或更高版本。先检出所需分支或提交，再在仓库根目录执行下文命令。默认装到共享目录 `~/.agents/skills/open-kimi-ppt`（Windows 为 `%USERPROFILE%\.agents\skills\open-kimi-ppt`），多数 Agent 装一次即可发现。
 
 ### 方式一：让 AI 安装（推荐）
 
-对 AI 说「帮我用 npx 安装 open-kimi-ppt skill」，或直接让它执行：
+对 AI 说「帮我从此仓库安装 open-kimi-ppt skill」，或直接让它执行：
 
 ```bash
-npx open-kimi-ppt-skill@latest install -y
+node bin/open-kimi-ppt-skill.js install -y
 ```
 
-**WorkBuddy 用户**：它发现不了共享目录，对 AI 说「帮我用 npx 安装 open-kimi-ppt skill 到 WorkBuddy」，或让它执行：
+**WorkBuddy 用户**：它发现不了共享目录，对 AI 说「帮我从此仓库安装 open-kimi-ppt skill 到 WorkBuddy」，或让它执行：
 
 ```bash
 # macOS / Linux
-npx open-kimi-ppt-skill@latest install --target ~/.workbuddy/skills
+node bin/open-kimi-ppt-skill.js install --target ~/.workbuddy/skills
 # Windows
-npx open-kimi-ppt-skill@latest install --target %USERPROFILE%\.workbuddy\skills
+node bin/open-kimi-ppt-skill.js install --target %USERPROFILE%\.workbuddy\skills
 ```
 
 ### 方式二：终端手动安装
 
 ```bash
 # 交互多选目录（空格选择、回车确认）
-npx open-kimi-ppt-skill install
+node bin/open-kimi-ppt-skill.js install
 
 # 非交互：只装共享目录
-npx open-kimi-ppt-skill install -y
+node bin/open-kimi-ppt-skill.js install -y
 
 # 装到全部已检测到的 Agent 目录（不存在的会跳过）
-npx open-kimi-ppt-skill install --all
+node bin/open-kimi-ppt-skill.js install --all
 ```
 
 `--all` 与交互多选会检测以下目录：`~/.agents/skills`、`~/.codex/skills`、`~/.claude/skills`、`~/.cursor/skills`、`~/.workbuddy/skills`。
@@ -54,12 +53,12 @@ npx open-kimi-ppt-skill install --all
 先用共享目录，不要默认对每个 Agent 各装一遍；确认某个 Agent 发现不了时，再为它单独指定目录（`--target` 可重复，Windows 下用 `%USERPROFILE%` 代替 `~`）：
 
 ```bash
-npx open-kimi-ppt-skill@latest install --target ~/.codex/skills --target ~/.claude/skills
+node bin/open-kimi-ppt-skill.js install --target ~/.codex/skills --target ~/.claude/skills
 ```
 
 ### 更新
 
-再执行一次 `npx open-kimi-ppt-skill@latest install -y` 即可覆盖更新；当初用过 `--target` / `--all` 就带上相同参数。更新只替换 Skill 文件，不影响已生成的 PPTD / PPTX 项目。
+再执行一次 `node bin/open-kimi-ppt-skill.js install -y` 即可覆盖更新；当初用过 `--target` / `--all` 就带上相同参数。更新只替换 Skill 文件，不影响已生成的 PPTD / PPTX 项目。
 
 ## 使用
 
@@ -68,6 +67,8 @@ npx open-kimi-ppt-skill@latest install --target ~/.codex/skills --target ~/.clau
 安装完成后，直接向 Agent 描述需求即可。默认会同时生成完整的 PPTD 项目目录（可继续编辑）和对应的 PPTX 文件；只有明确要求只输出 PPTD 时才会跳过 PPTX 生成。
 
 为了更稳定的出品，Prompt 里最好带上风格（如「深色产品发布风」），或附上参考 PPT 模板；只写主题、不给风格时效果更容易波动。
+
+工作流分为阅读型、高精度视觉分镜和融合型。[制作前如何对齐需求并审实稿](skills/open-kimi-ppt/reference/design-workflow.md)。
 
 #### Prompt 示例
 
@@ -108,30 +109,30 @@ npx open-kimi-ppt-skill@latest install --target ~/.codex/skills --target ~/.clau
 要求带元素入场动画
 ```
 
-成品示例见 [example/xiaomi-yu7-ppt-animation](example/xiaomi-yu7-ppt-animation)（含 PPTD 项目与 PPTX，可用 `npx open-kimi-ppt-skill serve` 打开预览动画）。
+成品示例见 [example/xiaomi-yu7-ppt-animation](example/xiaomi-yu7-ppt-animation)（含 PPTD 项目与 PPTX，可用 `node bin/open-kimi-ppt-skill.js serve` 打开预览动画）。
 
 ### 在线编辑与手动导出
 
 建议直接让 AI 启动本地编辑器，例如说：
 
 ```text
-帮我执行 npx open-kimi-ppt-skill serve
+帮我执行 node bin/open-kimi-ppt-skill.js serve
 ```
 
 也可以自己在终端运行：
 
 ```bash
-npx open-kimi-ppt-skill serve
+node bin/open-kimi-ppt-skill.js serve
 ```
 
 然后打开 <http://127.0.0.1:55173/>，选择包含 `.pptd` 清单、`pages/` 和 `media/` 的完整项目文件夹，即可在浏览器中查看、编辑项目（编辑器内的 PPTX 导出依赖 Kimi 线上服务，目前失效；PPTX 由 Agent 以 `pptd2pptx.py` 离线生成）。仓库自带的 [example/dji-pocket4](example/dji-pocket4) 是一个完整的 18 页示例项目，可直接打开体验。
 
 ```bash
 # 启动后自动打开浏览器
-npx open-kimi-ppt-skill serve --open
+node bin/open-kimi-ppt-skill.js serve --open
 
 # 使用其他端口
-npx open-kimi-ppt-skill serve --port 56000
+node bin/open-kimi-ppt-skill.js serve --port 56000
 ```
 
 可写目录需要使用支持 File System Access API 的 Chromium 系浏览器；其他浏览器会回退为只读文件夹上传。按 `Ctrl+C` 停止服务。
