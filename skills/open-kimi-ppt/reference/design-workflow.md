@@ -6,30 +6,36 @@ does a designer style it. The planning artifacts live in `<project>/plan/` (`fac
 `storyboard.yaml`; schema in `storyboard.md`). The feedback→fix table in §7 is the fastest way to
 respond to a revision request.
 
-## 0. Discovery (需求調研: research first, then ask)
+## 0. Discovery (需求調研: align fast, research when needed, ask at most once)
 A topic alone ("Dify 企業介紹") does not say who the deck is for or what it must achieve, and
-generic questions get generic answers. So:
-1. **Scan** — 3–6 quick searches on the topic: what it is, current state and recent changes,
-   typical audiences and use cases, competitors/alternatives, credible sources. Start `plan/facts.md`
-   with what you find.
-2. **Ask once** — at most 3 questions in one round (use the ask/clarification tool with options),
-   each grounded in the scan, each with a recommended default, in this priority:
-   - audience + goal: who reads it and what they should decide/do (options from the use cases found);
-   - scope/emphasis: which aspects matter (options from the scan, e.g. 產品功能 / 導入案例 / 價格與部署);
-   - length/mode: duration or page count, live talk vs reading deck.
-   When no design system or style is given, offer the visual style inside this round — replace a
-   question the request already answers, or add it as options of the length/mode question:
-   卡片式資訊塊 (bento cards) / 開放式版面 (blocks, rules, whitespace) / 圖像主導 (photo-led).
-   Choosing 卡片式 is the explicit request the scenario guides require before cards are used. For cards,
-   the runnable briefing templates are the concrete options: 亮藍 (bright-blue, lively) / 墨藍象牙
-   (ink-ivory, formal and restrained) / 霧綠 (sage-mist, calm and soft) / 玻璃 (ios-glass, modern,
-   iOS-style material) / 清透 (clear, premium and restrained — the recommended default for a public
-   research talk); previews in their folders.
-3. **Skip** the questions when the request already fixes audience, goal and length, or brings a full
-   document/outline — infer the rest. If the user says not to ask, take the defaults.
-   Either way record inferred values in `brief.assumptions` and report them at delivery.
-4. After this single round run every later stage to delivery without approval stops. Stop after the
-   wireframe (§4) only when the user asked to review the outline or layout first.
+generic questions get generic answers. Follow a 0- or 1-round alignment gate before planning:
+1. **Skip (0 rounds)** — skip questions when the request arrives with a full document, outline,
+   `.pptx` template with clear scope, or fixed parameters (audience, goal, length — defaulting to `self-directed` + `frame: region` if no style is specified), or when the user says not to ask.
+   Infer any remaining defaults, record them in `brief.assumptions` (reported at delivery), and
+   proceed immediately.
+2. **Ground first, then ask once (≤ 3 optioned questions in 1 round)** — ask ONLY when the request
+   is underspecified, ambiguous, or has conflicts (e.g. `"10 pages"` vs `"30+ pages"`, incompatible
+   preset + style, inaccessible files/URLs):
+   - **Research / grounding**: for `Create` on a bare or public external topic, run 3–6 quick
+     searches first **when the topic is external/public and search is available** (what it is,
+     current state, typical audiences/use cases, competitors, credible sources; start `plan/facts.md`).
+     Otherwise ground options directly in the prompt and local user files.
+   - **Mode-appropriate branching** (each question grounded, with options and a recommended default):
+     - *Create*: `(1) audience + goal` (who reads/listens and what they should decide/do);
+       `(2) scope / emphasis` (which aspects matter); `(3) length + live/reading/hybrid mode + visual/template direction`
+       (`開放式版面 (region)` vs `卡片式 / runnable template`: `bright-blue` / `ink-ivory` / `sage-mist` /
+       `ios-glass` / `clear`, or a named `design_system` preset — fold visual style into slot 3 or
+       replace an already-answered slot so total questions stay ≤ 3). Choosing 卡片式 or a runnable
+       template satisfies the scenario guides' explicit-request rule; `clear` is the recommended
+       card default for a public research talk.
+     - *Edit / Replicate / Poster* (when underspecified): branch the ≤ 3-question round to
+       `(1) target scope / pages`, `(2) asset / style / canvas constraints`, `(3) output format / mode`.
+   - **Question delivery & plain-text fallback**: use the host agent's dedicated question /
+     clarification tool when available; if the host agent lacks one, present the same ≤ 3 optioned
+     questions with recommended defaults in plain text before generating.
+3. **Continuous execution** — after this single round (or skip), run every later stage through QA
+   and delivery without mid-workflow approval stops unless the user explicitly asked to review the
+   outline or wireframe (§4) first.
 
 ## 1. Design brief (decide before any page exists)
 Fix these parameters from the request and the §0 answers, and write them to `storyboard.yaml`
@@ -68,7 +74,7 @@ conflict with the user's instruction; record per-page or per-section exceptions 
    Low-confidence or partial evidence gets a page `caveat`.
 5. Register for the informed public: keep the technical term, gloss it once in parentheses, cut filler.
    Too colloquial: 「到底誰比較會省電？」 → professional-accessible: 「能源效率：同業比較下的相對表現」.
-6. Run `storyboard.py check … --stage outline` and fix every error.
+6. Run `python <skill_dir>/scripts/storyboard.py check … --stage outline` and fix every error.
 
 ## 3. Extraction pass (「PPT 換頭術」: keep the information, refine the form)
 Never delete information to make a page pretty; convert it:
@@ -93,7 +99,7 @@ Never delete information to make a page pretty; convert it:
    words, split into 2-line `<p>` units, or change the layout.
 3. Covers and section dividers stay low-density and title-led — no KPI cards or dashboards on a
    cover unless the user asks. Content density comes from the plan, never from smaller type.
-4. Run `storyboard.py check … --stage layout`, then render the grayscale wireframe
+4. Run `python <skill_dir>/scripts/storyboard.py check … --stage layout`, then render the grayscale wireframe
    (`storyboard.md` §5) and review its overview: rhythm across pages, hierarchy within each page,
    density, empty or overcrowded cards. Fix the storyboard and re-render until clean.
 5. **Decoration pass** (`decoration.md`): decide card mode or block mode, pick 2–3 deck motifs
@@ -101,12 +107,28 @@ Never delete information to make a page pretty; convert it:
    main module is text gets an extracted anchor (big number, pictogram, photo, diagram).
 
 ## 5. Build (apply the design to the storyboard)
-1. Pick the design system (user-named preset, or self-directed). For a data briefing the runnable
-   templates fit — `bright-blue` (public, lively), `ink-ivory` (defence, formal report), `sage-mist`
-   (ESG, education), `ios-glass` (modern public talk, tech briefing), `clear` (premium, restrained public talk) under
-   `design_system/academic/*-briefing` — use one only when specified or when the
-   user approves it; it is then one argument, `Kit(..., theme="ink-ivory")`.
-2. For decks > 5 pages write `build.py` on `scripts/pptd_kit.py`. Load `plan/storyboard.yaml`; the
+1. **Invoke and comprehend the design source before writing `build.py` (or `.page` files)** — never
+   invent slides from memory or fall back to generic layouts:
+   - *Named preset (`reference/design_system/*/<id>/`)*: glob and read `design.md` **in full** —
+     whether structured as `PART A` (Baseline) + `PART B` (Signature System, where `PART B` overrides
+     `PART A`), numbered sections (`## 1. Style Positioning` … `## 11.`, including `## 6. Typography and Text Hierarchy`, or `## 1. Visual DNA …`), or unnumbered topic `##` sections (`## Visual DNA`, `## Canvas and Grid`).
+     Never mix styles or fall back to generic scenario defaults.
+   - *Runnable briefing templates* (`bright-blue`, `ink-ivory`, `sage-mist`, `ios-glass`, `clear`
+     under `reference/design_system/academic/*-briefing/` — use only when specified or user-approved,
+     passed as `Kit(..., theme="ink-ivory")`): read **both** `design.md` and `sample_build.py` (plus
+     `preview.jpg` when vision is available), attributing each source accurately:
+     - `bright-blue-bento-briefing/sample_build.py`: explicit-coordinate primitives only (does **not** call `Page.cover` or `Page.modules`);
+     - `ink-ivory-briefing/sample_build.py` (invoked via `runpy` by `sage-mist`, `ios-glass`, and `clear`): `Page.cover` + `Page.header` + `Page.modules(page, frame="card")` + `Page.takeaway` + `Page.footer`;
+     - `Page.breather`, `Page.closing`, `kind: hero`, and `hero: true` are defined in `<skill_dir>/scripts/pptd_kit.py` and `design.md`/`storyboard.md` (not used in `sample_build.py`).
+     **Never copy `sample_build.py`'s fictional 20-bus-route copy, titles, numbers, or topic-specific media** — adapt only the structural/API idiom (only `ink-ivory-briefing/cover.jpg` abstract waves may be reused when fitting).
+   - *User-supplied `.pptx` template*: `scripts/` has **no `pptx2pptd.py`** and `render_pptx.py` does not install `python-pptx`. Render slides into a writable working folder
+     (`python <skill_dir>/scripts/render_pptx.py <input>.pptx --output <work_dir>/.qa-images --cols 2`, never polluting a read-only source folder) and inspect XML, styles,
+     and media via `python-pptx` (or Python stdlib `zipfile` + `xml.etree.ElementTree` if `python-pptx` is missing) for palette, fonts, margins, cover/dividers/summary, layouts, and density; translate extracted tokens and skeletons into PPTD or `Kit`.
+   - *Style transfer*: inspect rendered visuals (screenshots, reference slides, or web visuals — not
+     text alone) to extract palette roles, type hierarchy, layout skeleton, material, and components.
+   - *Self-directed*: read `reference/slides_categories.md` and the matched
+     `reference/slides_categories/<scenario>.md` first, then follow the scenario guide + `frame: region` + `decoration.md`.
+2. For decks > 5 pages write `build.py` on `<skill_dir>/scripts/pptd_kit.py`. Load `plan/storyboard.yaml`; the
    standard content page is four calls, and only special pages (cover, dividers, custom visuals)
    need hand-placed elements:
    ```python
@@ -127,9 +149,9 @@ Never delete information to make a page pretty; convert it:
 
 ## 6. QA loop (repeat until clean)
 ```bash
-python scripts/lint_pptd.py deck/deck.pptd --min-font 18      # static: bounds, font floor, overflow, orphans
-python scripts/pptd2pptx.py deck/deck.pptd --force            # offline PPTX
-python scripts/render_pptx.py deck/deck.pptx --cols 2         # PowerPoint (or LibreOffice) → PNG + overview + PDF
+python <skill_dir>/scripts/lint_pptd.py deck/deck.pptd --min-font 18 --strict   # static: bounds, font floor, overflow, orphans (0 errors, resolve warnings)
+python <skill_dir>/scripts/pptd2pptx.py deck/deck.pptd --force                     # offline PPTX (--lang auto|zh-TW|zh-CN|ja|ko, --transition none optional)
+python <skill_dir>/scripts/render_pptx.py deck/deck.pptx --cols 2                  # PowerPoint (or LibreOffice) → PNG + overview
 ```
 Read the `overview-<k>.jpg` sheets (6 slides each; `overview.jpg` for decks of 8 slides or fewer), then full-resolution `pages/<n>.png` for anything suspicious. Known defect list:
 - orphan last line (1–2 chars) or a line starting with 。，、 → reword / widen / `<p>` split
@@ -139,7 +161,7 @@ Read the `overview-<k>.jpg` sheets (6 slides each; `overview.jpg` for decks of 8
 - CJK chart labels in a serif fallback → converter sets the East-Asian typeface (already handled)
 - glyphs like ≠ ≒ overlapping at 18px → use words
 - low card contrast, crowded edges (content < 16px from a card edge), uneven gutters
-- trailing 。 on slide copy (the kit strips it automatically)
+- trailing 。 on slide copy (`Page.text()` auto-strips trailing `。` on plain strings only; `Page.title_text`, `Page.takeaway`, and rich-text wrappers like `<strong>`/`<p>` do **not** auto-strip it — remove trailing `。` explicitly)
 - `container`: text running past the card / panel / bar it sits on (canvas bounds passing is not enough)
 - `collision`: two text boxes whose text overlaps (labels on diagrams, timelines, matrices)
 - `icon`: Font Awesome `icon` elements — the offline converter skips them; use the SVG library (`icons.md`)
@@ -164,6 +186,12 @@ crop and ratio → (5) missing interpretation / takeaway / caveat → (6) hierar
 (7) chart labels and notes → (8) consistency and polish. Wrong data or a missing page blocks delivery;
 overflow, collisions and unreadable text must be fixed before review.
 
+Once Gate 4 visual QA passes, run the final package pass, verify `deck.pptx` and `deck.pdf` exist
+with `"fonts_embedded"` reported, and delete `.qa-images/` and `plan/wireframe/`:
+```bash
+python <skill_dir>/scripts/render_pptx.py deck/deck.pptx --embed-fonts --pdf-to deck/deck.pdf
+```
+
 ## 7. Responding to feedback (observed requests → concrete fix)
 | Feedback | Fix |
 |---|---|
@@ -178,16 +206,16 @@ overflow, collisions and unreadable text must be fixed before review.
 | 附錄太多 / 搞清主次 / 重點被淹沒 | main vs supporting (`decoration.md` §12): appendix ≈ 3 pages (glossary, data, methods & sources on one page), method pages folded into one "checks hold" page, one point per side card, a findings summary page with 「發現 N」 markers, reveals in one place, one vocabulary |
 | 重新審查 / 整體呈現再迭代 | review pass (`decoration.md` §12.2): 2×2 sheets of every page, a per-page list (lead number, takeaway, vocabulary, reveals, typed page numbers, repeated numbers), fixed in one build |
 | 圖看不懂 / 點疊在一起 / 標籤擠成一團 | readable charts (`decoration.md` §12.1): ticks, labelled average lines, corner quadrant names, coinciding points as one labelled point, `free_spot` labels or numbered markers + roster card, lines broken behind labels |
-| 需要講稿 / 現場報告 | speaker notes: `notes:` per page in the storyboard, `page.notes` in `build.py` (SKILL.md Step 5.9); one paragraph per page with the page's own numbers |
+| 需要講稿 / 現場報告 | speaker notes: `notes:` per page in the storyboard, `page.notes` in `build.py` (SKILL.md §5 Mode Routing — speaker notes); one paragraph per page with the page's own numbers |
 | 要密集閱讀文字 | keep full sentences in 2-line units under each extracted number; add 重點 bar |
 | 頁數太多 | merge in `storyboard.yaml` to the §1 page budget; combine adjacent small topics into a `split` page |
 | 邏輯不清 / 重點不明 | revisit §2: governing claim, part claims, claim titles; re-run the outline check |
 | 卡片對比不好 | tinted canvas, border, shadow, title band, underline accent |
-| 太白話 / too colloquial | §2.4 register: technical term + gloss, claim titles, remove questions/exclamations |
+| 太白話 / too colloquial | §2.5 register: technical term + gloss, claim titles, remove questions/exclamations |
 | 整體布局 | header with chapter progress, fixed body box, takeaway bar, consistent card grid |
 
 ## 8. Delivery
 Deliver the PPTD project folder (+ `build.py` and `plan/` with `facts.md` and `storyboard.yaml`), the
-PPTX and the PDF — after the final `render_pptx.py deck.pptx --embed-fonts --pdf-to deck.pdf` pass, so the
-PPTX carries its fonts (PowerPoint) and the PDF sits next to it; then delete `.qa-images/`. Mention `brief.assumptions`, placeholders left for the user
+PPTX and the PDF — after the final `python <skill_dir>/scripts/render_pptx.py deck.pptx --embed-fonts --pdf-to deck.pdf` pass, so the
+PPTX carries its fonts (PowerPoint) and the PDF sits next to it; then delete `.qa-images/` and `plan/wireframe/`. Mention `brief.assumptions`, placeholders left for the user
 (〔待填〕) and any approximate facts that need confirmation.

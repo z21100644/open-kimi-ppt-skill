@@ -12,7 +12,7 @@
 3. **Use charts and shape combinations flexibly**: if a body of information can be expressed through a complex chart that goes beyond what the current chart syntax can express, you are encouraged to flexibly use shapes and other means to construct the expression.
 4. **Master-level output**: every PPT is a carefully crafted work of art that could be entered into a competition; pay close attention to every detail of layout, typography, and color — details determine success or failure.
 5. **Use image search/generation sensibly**: use image search/generation tools to obtain images and place them in suitable positions. But image abuse is strictly forbidden. If the user's uploaded files contain useful images, use them on suitable pages.
-6. **Defer to the user and the subject**: user-specified templates, brand guidelines, color schemes, fonts, and style references take priority over this guide.
+6. **Defer to the user and the subject**: user-supplied templates, brand guidelines, named `reference/design_system/*/<id>/design.md` presets, and user-chosen card/runnable briefing templates take precedence over this guide (including the default no-cards ban below). Always inspect the matched `reference/slides_categories/<scenario>.md` or `design_system` `design.md` (plus `sample_build.py` and `preview.jpg` for runnable templates) before generating.
 7. **Source attribution**: pages involving external facts and data must state the source, date or time period, and measurement basis. Source text should use an <a href="url"> hyperlink pointing to the original report or data page. When citing specific sources in footnotes, likewise use <a href="url"> hyperlinks to the original source to strengthen professional credibility.
 
 ### Strictly forbidden
@@ -20,7 +20,7 @@
 - **Classic AI patterns**: it is strictly forbidden to use cards to build hierarchy or alignment (rounded rectangles, rectangular cards, cards with a colored side strip): lines, whitespace, and font-size contrast are better solutions; it is strictly forbidden to use the AI color scheme where red, purple, yellow, and green are all gathered on one page;
 
 ## step2. Scenario determination
-Based on the user's input, analyze the presentation's audience and reader tasks, determine the scenario it belongs to, and read the corresponding style document.
+Based on the user's input, analyze the presentation's audience and reader tasks, determine the scenario it belongs to, and read the corresponding style document (when a named `reference/design_system/*/<id>/design.md` preset, user `.pptx` template, or user-chosen card/runnable briefing template is active, it overrides the default no-cards rule and governs layout/material — read its `design.md`, plus `sample_build.py` and `preview.jpg` for runnable templates, before generating).
 > Choose one primary scenario. When truly necessary, you may add one auxiliary scenario, but the primary scenario must prevail.
 
 | Scenario type | Typical queries | Reader task | Style document |

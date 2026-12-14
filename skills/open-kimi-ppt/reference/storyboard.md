@@ -116,7 +116,11 @@ Principles:
 3. A module is a self-contained region with its own title and one job. How it is drawn is
    `brief.frame`: `region` (default — open block with a top rule, no container; the scenario guides
    forbid cards by default) or `card` (only when the design system uses cards, e.g.
-   `bright-blue-bento-briefing`, or the user asks). Checks, wireframe and `Page.module` all use the
+   `bright-blue-bento-briefing`, or the user asks). When a preset (`reference/design_system/*/<id>/design.md`)
+   or runnable template (`bright-blue-bento-briefing`, `ink-ivory-briefing`, `sage-mist-briefing`,
+   `ios-glass-briefing`, `clear-briefing`) is invoked, its `design.md` (and `sample_build.py` when
+   runnable) governs `frame`, `decor`, `colors`, and module composition rather than falling back to
+   generic layouts or `frame: region` defaults. Checks, wireframe and `Page.module` all use the
    frame's real body box, so copy that fits the plan fits the build.
 4. Draft the real copy in `text` now, and the real data in `data` (table rows, chart values,
    diagram steps) — the build renders them, it does not re-decide them. The checker fits text at
@@ -146,7 +150,7 @@ refine the areas at build time; keep the same modules, order and hierarchy.
 | `rank` | `data: {rows: [[label, value, group], …], groups: {group: tone}}` → ranking bars colored by group, value after each bar, legend |
 | `dumbbell` | `data: {rows: [[label, before, after], …], labels: [before, after], goal, max}` → before → after dots per row; rows reaching `goal` turn green |
 | `hero` | `data: {items: [{label, value, icon}], delta: {label, value}}` → full-width focus band on the feature fill: big numbers joined by arrows, the delta on the right (the page's one hero) |
-| `stack` | `parts: [2-3 sub-modules]`, `direction: column \| row` → one card holding several element kinds split by dashed rules; each part takes `kind`, `data` / `text`, optional `weight` and a small `title` |
+| `stack` | `parts: [2-3 sub-modules]`, `direction: column \| row` → one card/region holding several element kinds split by dashed rules; each part takes `kind`, `data` / `text`, optional `weight` and a small `title` |
 Common: `title`, `icon` (a meaning from `SEMANTIC_ICONS` — carbon, money, power, green, benchmark…
 — a library id or a project `.svg`), `role: main`; `hero: true` (one per page) makes that module's
 number the page's largest and shrinks every other stat (`decoration.md` §9); `tone: blue | orange |
@@ -171,9 +175,9 @@ brief:
   pages: 6                              # total incl. cover, toc, intro, dividers, end, closing, appendix
   min_font: 18
   register: professional-accessible
-  design: self-directed                 # or a preset path, template:<file>, style:<ref>
+  design: self-directed                 # or preset:<id> | template:<file> | style:<ref>; when preset/runnable, its design.md (+ sample_build.py) governs frame/decor/colors/module composition
   scenario: business-plan               # the slides_categories guide in force
-  frame: region                         # region (default, no containers) | card
+  frame: region                         # region (default, no containers) | card (or governed by the invoked design system / runnable template)
   decor: [數字徽章標步驟, 照片＋4px 色條當證據, 封面與結尾 dots 角落圖形]   # 2-3 deck motifs (decoration.md §5)
   colors: {blue: 主要分析, orange: 成本與風險, green: 對照與目標}   # what each tone means, deck-wide (decoration.md §6, §9)
   language: zh-TW                       # user-specified > source material > conversation; never a separate question

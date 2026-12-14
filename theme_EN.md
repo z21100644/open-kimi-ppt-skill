@@ -12,7 +12,7 @@ Name a theme ID in the prompt, for example:
 Use open-kimi-ppt with theme pine-green-strategy to make an AI strategy consulting deck, about 12 pages
 ```
 
-The agent loads the matching `design.md` (or the numbered catalog `.md`) as the sole style source.
+The agent loads the matching `skills/open-kimi-ppt/reference/design_system/<category>/<id>/design.md` as the sole style source (all 49 design systems live under that directory; for runnable templates, it also inspects `sample_build.py` and `preview.jpg` in the same folder).
 
 ## Runnable templates (briefing family)
 

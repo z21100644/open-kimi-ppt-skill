@@ -1,125 +1,174 @@
 ---
 name: open-kimi-ppt
-description: Create, edit, replicate, read and export presentations as an editable PPTD project (Kimi Slides' YAML format) plus an offline-generated PPTX with fade transitions and a PDF. Planning-first workflow (research-grounded discovery questions → fact sheet + pyramid outline → bento-grid storyboard and wireframe → build with a Python component kit → lint and rendered-image QA), runnable design templates (bright-blue, ink-ivory, sage-mist, ios-glass, clear) and preset design systems. Use for any presentation, PowerPoint, PPT/PPTX, slide deck, PPTD, infographic or poster task unless the user asks for another format. Deliver with absolute local file links.
+description: Create, edit, replicate, read, and export presentations, PowerPoint/PPT/PPTX decks, posters, and infographics as editable PPTD projects plus offline PPTX (fade) and PDF. Uses a planning-first workflow, design-system presets, runnable themes, lint, and rendered QA.
 ---
 
-> **Version 1.0.3 (2026-10-11)** — offline, planning-first edition (forked from upstream open-kimi-ppt-skill 1.2.0); changes in the repository's `CHANGELOG.md`.
-> **Toolchain:** PPTX export is offline (`scripts/pptd2pptx.py`); visual QA renders with PowerPoint (Windows COM) or LibreOffice (`scripts/render_pptx.py`). Kimi's online PPTX writer fails server-side (`no available pptx export plan`) — `scripts/export_pptx.py` is legacy. Kimi image/PDF export (`scripts/export_images.py`) and the browser editor (`npx open-kimi-ppt-skill serve`) still work and are optional.
-> `<skill_dir>` = the folder containing this SKILL.md (e.g. `~/.claude/skills/open-kimi-ppt`).
+# Open Kimi PPT — Agent Spec
 
-# Definition
-PPTD is Kimi Slides' YAML abstraction of OOXML: a `.pptd` manifest (theme, page list) plus one self-contained `.page` file per slide — no masters, what you see is what you get. Unless the user opts out, every task delivers:
+`<skill_dir>` = the directory containing this `SKILL.md` (e.g. `~/.agents/skills/open-kimi-ppt` or `~/.claude/skills/open-kimi-ppt`).  
+**Default output**: a self-contained `<deck_dir>/` containing an editable PPTD project, offline `deck.pptx` (fade transitions), and `deck.pdf` (full deliverable manifest in §7).
 
-1. the complete PPTD project (`.pptd` + `pages/` + `media/` + `build.py` and `plan/` when used);
-2. the matching `.pptx` (fade transition on every slide; fonts embedded where PowerPoint is available) and a PDF.
+---
 
-An existing PPTX can be converted to PPTD for editing; both outputs are then delivered again.
+## 1. Execution Directive & Rapid Requirement Alignment
 
-# Workflow
+### Step 1A — Instant Intake Classification
+Before outlining, researching deeply, or writing any slide, classify the request along four axes:
+1. **Purpose**: `create` (new deck from topic/doc/outline or `.pptx` template) | `edit` (local changes or polish to existing `.pptx`/PPTD) | `replicate` (1:1 from images/PDF) | `poster` (infographic / poster / single visual).
+2. **Design Direction**: `preset:<id>` (named preset under `reference/design_system/`) | `pptx-template:<file>` (user-supplied `.pptx`) | `style-transfer:<ref>` (URL / screenshot / reference deck) | `self-directed` (no or light style constraints).
+3. **Input Depth**: `bare topic` | `document/URL` | `outline/script` (if given a document or outline without prohibiting expansion, search to enrich with relevant facts and cases).
+4. **Delivery Parameters**: `audience`, `goal`, `delivery mode` (`live | reading | hybrid`), `page budget` (user count > outline > doc estimate > alignment recommendation), and `language`.
 
-## Step 0 — prerequisites
-1. **Python 3.9+** (required). If missing, stop and ask the user to install it (Windows: tick "Add python.exe to PATH"). The scripts `pip install --user` their soft deps when missing: PyYAML, python-pptx, lxml, Pillow (+ PyMuPDF for the LibreOffice path).
-2. **Renderer** (strongly recommended): Microsoft PowerPoint (Windows) or LibreOffice (`soffice`). Without one, QA falls back to lint + structural review — say image QA was skipped.
-3. **Optional**: Node.js 18+, a Chromium browser and network access, only for the browser editor / Kimi image export. Never block delivery on them.
+### Step 1B — Alignment Gate (0 or 1 Round, ≤ 3 Questions)
+Never stall in multi-round back-and-forth, and never output slides blindly on an underspecified request:
+- **Fast-path skip (`0` questions)**: Skip when given a full document, page-by-page outline/script, `.pptx` template with clear scope, fixed parameters (`audience`, `goal`, `length`), or a "don't ask" instruction. If scope is fixed without a named style, default to `self-directed` (`frame: region`). Record inferred defaults in `brief.assumptions` and proceed.
+- **Rapid 1-round alignment (`≤ 3` optioned questions with grounded defaults)**: Run ONLY when parameters are underspecified, ambiguous, or conflicting (`"10"` vs `"30+"` pages, incompatible preset + style, missing files/URLs, or undetermined purpose/delivery mode/direction when scope is not fixed):
+  - **`Create` (bare/public topic)**: Run 3–6 quick searches first **when external/public and search is available** (else ground in prompt/local files). Ask once covering: (1) **Audience + goal**, (2) **Scope / emphasis**, (3) **Length + delivery mode (`live | reading | hybrid`) + visual direction** (`開放式版面 (frame: region)` vs `卡片式 / runnable template` in §3.2 or a `design_system` preset — fold into slot 3 or replace an answered slot so total `≤ 3`).
+  - **`Edit` / `Replicate` / `Poster` (underspecified)**: Ask once covering `(1) target scope / pages`, `(2) asset / style / canvas constraints`, `(3) output format / delivery mode`.
+  - **Delivery & fallback**: Use the host agent's clarification tool when available; otherwise output the same `≤ 3` optioned questions with defaults in plain text and wait once.
 
-## Step 1 — read the context
-Read every file and URL the user gave. Read the references a task needs, not all of them:
+### Step 1C — Continuous Execution, Lazy-Loading & Parallelism
+- **Run end-to-end once aligned**: Never pause mid-workflow unless the user requested an outline/wireframe review.
+- **Lazy-load only**: Never pre-read all of `reference/` or the ~1,870-line `scripts/pptd_kit.py`. Load only triggered §3–§4 references; inspect kit helpers via `python <skill_dir>/scripts/pptd_kit.py [filter]` (signatures, 1-line docs, `THEMES`, `LAYOUTS`, `SEMANTIC_ICONS`).
+- **Parallelize & version**: Batch media fetches into `media/`, write multiple `.page` files per turn, run independent commands concurrently, and put new full iterations in sibling folders.
 
-| Task | Read |
+---
+
+## 2. Environment & Hard Invariants
+
+- **Runtime & dependencies**:
+  - **Python 3.9+** required (ask user to install if missing; on Windows enable *"Add python.exe to PATH"*).
+  - `scripts/icons.py search` and `scripts/svgpath.py` use **pure Python stdlib** (`icons.py shape` CLI lazy-imports `PyYAML`). `scripts/storyboard.py`, `scripts/lint_pptd.py`, and `scripts/pptd_kit.py` require `PyYAML` upfront (plus `Pillow` for `Page.annotated_image`, glass `wallpaper`, and `Kit.rounded`).
+  - `scripts/pptd2pptx.py` (`PyYAML`, `lxml`, `python-pptx`, `Pillow`) and `scripts/render_pptx.py` (`Pillow`, plus `PyMuPDF` for LibreOffice) attempt `pip install --user` when missing; on PEP 668 / `uv` Pythons, run inside a virtualenv or `uv` environment.
+  - **Renderer (strongly recommended)**: Microsoft PowerPoint (Windows COM) or LibreOffice (`soffice`). If neither is available, run multi-round structural QA and disclose that visual QA was skipped.
+  - **Optional**: Node.js 18+, Chromium, and network access (for `node <repo_dir>/bin/open-kimi-ppt-skill.js serve` in this offline fork's repo checkout — upstream npm uses `npx open-kimi-ppt-skill serve` — or `scripts/export_images.py`). Never block delivery on them.
+- **Precedence**: `User request > Design system > Scenario guide > Decoration defaults`. Never mix styles or auto-pick a preset without user agreement.
+- **Frame default**: `frame: region` (open bento layout, no cards). Use `frame: card` ONLY when the chosen design system uses cards or the user explicitly chooses card layout.
+- **Zero evidence fabrication**: Every slide metric/claim traces to a `plan/facts.md` ID (with unit, period/year, and scope). Label estimates `推估`, missing values `〔待填〕`, low-confidence facts with `caveat`, and preserve conflicting sources side-by-side.
+- **Font floor**: Default `18px` (`24px` for large rooms). Fix overflow, nowrap clipping, or orphan last lines by cutting copy, splitting `<p>`, or adjusting layout — **never shrink below the font floor**.
+- **Vector icons only**: Never emit Font Awesome `icon` elements (skipped by `pptd2pptx.py`). Use `scripts/icons.py` (`page.icon` / `page.svg` / `icons.py shape`), custom `<svg>` shapes, or OOXML preset shapes (`reference/shapes.md`).
+- **Computed cross-references & consistent reveals**: Never hardcode page numbers (e.g., `P12`); compute via `Storyboard.page_numbers()`. Place quiz answers and staged reveals in `p.takeaway(text, reveal=...)` (storyboard `reveal:`) so they stay anchored in one place.
+- **Offline converter only**: Always export PPTX via `scripts/pptd2pptx.py` (never legacy `scripts/export_pptx.py` unless the user confirms Kimi restored it; never obtain, patch, recompile, or bypass Kimi WASM/signing). Chart conversion supports **`bar`/`column` (clustered/stacked) and `pie`/`doughnut` only** (other `reference/pptd.md` §5 chart types fall back to bar/column); skips `element animations`, `groups`, `SmartArt`, and `audio/video`. **Extend `pptd2pptx.py` generally — never deck-specifically.**
+- **Copy & language**: Use concrete claim titles (not topic labels) on body pages; gloss technical terms once (e.g. `非期望產出（碳排）`); no trailing `。` on slide copy; no rhetorical questions in body copy; no AI clichés (`"not X, but Y"`, `"X is Y"`, `"why / how"`, `"key takeaway"`, `"closed loop"`, `"N battlefronts"`). Language priority: `user explicit > source material > conversation language`.
+
+---
+
+## 3. Template & Design-System Invocation & Comprehension Protocol
+
+**Explicit prohibition**: **Never invent slides directly from memory or bypass the repository's design systems, runnable templates, or scenario guides.** Before running storyboard layout (`--stage layout`), writing `build.py`, or authoring `.page` files, execute the matching path below and record `design`, `scenario`, `frame`, `decor`, and `colors` in `plan/storyboard.yaml`.
+
+1. **Named Preset (`preset:<id>`)**:
+   - Glob `<skill_dir>/reference/design_system/*/<id>/design.md` and read it **in full**.
+   - Presets use **`PART A` (Baseline) + `PART B` (Signature System)** where `PART B` overrides `PART A`, **numbered sections (`## 1. Style Positioning` … `## 11.`, or `## 1. Visual DNA …`)**, or **unnumbered topic `##` sections**.
+   - Follow `design.md` over generic scenario defaults (`slides_categories/`), and never mix preset rules.
+
+2. **Runnable Briefing Templates (`bright-blue-bento-briefing`, `ink-ivory-briefing`, `sage-mist-briefing`, `ios-glass-briefing`, `clear-briefing`)**:
+   - Located under `<skill_dir>/reference/design_system/academic/<id>/`; `Kit(..., theme=...)` keys: `"bright-blue"`, `"ink-ivory"`, `"sage-mist"`, `"ios-glass"`, `"clear"`.
+   - Read **`design.md` AND `sample_build.py`** (plus **`preview.jpg`** when vision is available) before building:
+     - *Explicit-coordinate idiom* (`bright-blue-bento-briefing/sample_build.py`): explicit-coordinate primitives (`p.card`, `p.stat`, `p.ring`, `p.bar`, `p.segments`, `p.chart` on `316+556` / `436+436`); does **not** call `Page.cover` or `Page.modules`.
+     - *Module-driven idiom* (`ink-ivory-briefing/sample_build.py`, invoked via `runpy` by `sage-mist`, `ios-glass`, `clear`): `Page.cover` + `Page.header` + `Page.modules(page, frame="card")` + `Page.takeaway` + `Page.footer`.
+     - `Page.breather`, `Page.closing`, `kind: hero`, and `hero: true` are defined in `scripts/pptd_kit.py` and `design.md`/`storyboard.md` (not `sample_build.py`).
+   - **Never copy `sample_build.py`'s fictional 20-bus-route copy, titles, numbers, or topic media** — adapt only the code idiom (`ink-ivory-briefing/cover.jpg` abstract waves may be reused when fitting).
+
+3. **User-Supplied `.pptx` Template (`pptx-template:<file>`)**:
+   - `scripts/` has **no `pptx2pptd.py`** converter, and `render_pptx.py` does **not** install `python-pptx`.
+   - Before generating, render slides into a writable working folder (`python <skill_dir>/scripts/render_pptx.py <input>.pptx --output <work_dir>/.qa-images --cols 2`, never polluting a read-only source folder) AND inspect its XML/styles/media via `python-pptx` — or Python stdlib `zipfile` + `xml.etree.ElementTree` if `python-pptx` is missing — to extract palette, fonts, margins, cover/divider/closing skeletons, and reusable assets.
+   - Translate those extracted tokens and page skeletons into PPTD (`reference/pptd.md` §1–§5) or a matching `Kit` / `build.py` configuration.
+
+4. **Style Transfer (`style-transfer:<ref>`)**:
+   - Inspect the **actual visuals** (rendered screenshots, reference images, or live page visuals — never text alone) to extract palette roles, type hierarchy, layout skeleton, surface material, and component language, reusing source fonts/illustrations/proportions where permitted.
+
+5. **Self-Directed (`self-directed`)**:
+   - Read `<skill_dir>/reference/slides_categories.md` and the matched `<skill_dir>/reference/slides_categories/<scenario>.md` **first**.
+   - You may *propose* a fitting preset or runnable template during Step 1B alignment, applying it only upon user agreement; otherwise follow the scenario guide + `frame: region` + `reference/decoration.md` block vocabulary.
+
+---
+
+## 4. On-Demand Reference Router
+
+Read only the references triggered by the current task (all paths relative to `<skill_dir>` unless noted):
+
+| Trigger | Read |
 |---|---|
-| any new deck | `reference/design-workflow.md` (stages, QA order, feedback table), `reference/storyboard.md` (schema, layouts, commands) |
-| visual-led reading decks, case analysis, decision comparisons, or abstracting supplied slides into reusable layouts | `reference/visual-patterns.md` (page selection, annotated evidence, flow, scenarios, methods and charts) |
-| decorating / polishing / iterating | `reference/decoration.md` (§6 card craft, §9 polish, §10 material, §11 art direction, §12 main vs supporting) |
-| hand-written or converted `.page` files | `reference/pptd.md` §1–§5 (Chart §5 only for charts, §6 only for animations); `reference/shapes.md` for preset shapes |
-| a scenario or preset | `reference/slides_categories.md` → its scenario guide; the preset by ID: glob `reference/design_system/*/<id>/design.md` (the illustrated catalog `theme.md` lives in the repository, not the installed skill) |
-| icons / fonts / posters | `reference/icons.md`, `reference/fonts.md`, `reference/general-poster.md` (posters and single visuals only) |
+| New deck workflow, stage gates, QA order, feedback fixes | `reference/design-workflow.md` |
+| Storyboard YAML schema, 12×6 bento layouts, module kinds | `reference/storyboard.md` |
+| Visual-led reading decks, evidence annotation (`Page.annotated_image`, `free_spot`), flows, scenario comparisons | `reference/visual-patterns.md`, `reference/examples/visual_patterns.py` |
+| Styling, card craft (§6), polish (§9), material (§10–11), main vs. supporting & scatter charts (§12) | `reference/decoration.md` |
+| Scenario rules or preset selection | `reference/slides_categories.md` → `reference/slides_categories/<id>.md` |
+| Named preset or runnable briefing template | See §3.1–§3.2 (`design.md`, plus `sample_build.py` and `preview.jpg` for runnable templates) |
+| Hand-written / converted `.page` editing or unsupported kit elements | `reference/pptd.md` (§1–§5; §6 animations only if needed), `reference/shapes.md` |
+| Vector icons, fonts, or posters / single visuals | `reference/icons.md`, `reference/fonts.md`, `reference/general-poster.md` |
+| Kit API signatures, `THEMES`, `LAYOUTS`, `SEMANTIC_ICONS` | `pptd_kit.py [filter]` (see Step 1C; do not read full source upfront) |
+| Illustrated preset catalog (repo checkout only) | `theme.md` / `theme_EN.md` in repository root (not inside installed `<skill_dir>`) |
 
-Decks built with `scripts/pptd_kit.py` get valid PPTD from the kit; consult `pptd.md` only for an element the kit lacks.
+---
 
-## Step 2 — understand the request
-1. **Purpose** — create (from scratch or a PPTX template), edit (local changes, single-page polish), or replicate (images / PDF → PPTD).
-2. **Design direction** — self-directed (no or light style constraints), design system (a preset under `reference/design_system/`, or the user's full spec), template (a PPTX that must be used), or style transfer (images, web pages).
-3. **Input** — topic only, full document, or page-by-page outline / script. With a document or outline and no word on expansion, search to add relevant material and cases unless the user says not to.
-4. **Page count** — the user's number wins; an outline sets it; for a structured document ask how much one page should cover and estimate; for a topic recommend a count in the discovery round.
+## 5. Mode Routing
 
-**Discovery round (需求調研).** For a new deck from a topic or a thin request: scan the topic first, then ask at most 3 questions in one round — audience + goal, scope / emphasis, length / mode — each with options and a recommended default drawn from the scan (`design-workflow.md` §0). Skip it when the request already fixes these or brings a full document or outline; record inferred defaults in `brief.assumptions`. After it, work through to delivery without approval stops unless the user asked to review the outline or wireframe.
-
-**Ask (with the agent's question tool) when** the intent is unclear, files or URLs are inaccessible, intents conflict (a preset plus an incompatible style; "10 pages" plus "30+ pages"), or purpose / direction / input / page count cannot be determined. Fold these into the discovery round when one is due.
-
-## Step 3 — produce
-
-**Replicate.** Estimate positions, fonts and sizes from the images and replicate 1:1 (grid lines and close-ups help). Draw simple content as elements; approximate icons with the SVG library, your own SVG or preset shapes (never Font Awesome `icon` elements — the offline converter skips them); crop photos and avatars out of the source image.
-
-**Edit.** Convert the PPTX to PPTD, review the converted pages (structure, key visuals, a few pages individually), change only the intended scope. Conversion is not lossless — if the user reports garbled formatting, compare with the original PPTX and repair.
-
-**Generate.** Follow `design-workflow.md`: discovery → design brief → facts + pyramid outline → extraction → storyboard + wireframe → decoration → build → QA; its §7 maps feedback (字太小, 單調, 不夠美, 頁數太多, 搞清主次…) to fixes. The outline and page plan live in `plan/storyboard.yaml` (`storyboard.py check` / `wireframe`); content and layout are decided there before styling. Edits, replications and template fills that keep the structure skip the storyboard unless pages are added or moved.
-- Decks over ~5 pages: write `build.py` (kept in the project) on `scripts/pptd_kit.py` — `p.modules(page)` renders storyboard modules. For the helpers (header, card, stat, ring, chart, table, decoration…) run the API index instead of reading the 1,800-line file: `python <skill_dir>/scripts/pptd_kit.py [filter]` prints each signature with one line (plus THEMES / LAYOUTS / SEMANTIC_ICONS). Worked example: `reference/design_system/academic/bright-blue-bento-briefing/sample_build.py`.
-- For a visual-led page, give the image, chart or diagram the largest region when it carries the evidence. Use the adjacent text to identify what to notice, explain the implication or state the limit. See `reference/visual-patterns.md` for executable recipes.
-- Cross-references (「答案在 P5」) come from `Storyboard.page_numbers()`, never typed; quiz answers and other reveals use `p.takeaway(text, reveal="第 1 題答案：B")` (storyboard `reveal:`) so they always appear in the same place; speaker notes go in `page.notes` (Step 5.9).
-- Iterations of a deck go in a new folder each time so versions can be compared.
-
-**Design direction.**
-- *Self-directed:* read `slides_categories.md` and the scenario guide, then design. You may *propose* a fitting preset (e.g. a briefing template below for research / ESG / data talks); use it only once the user agrees.
-- *Design system:* read the general constraints in `slides_categories.md` and the scenario guide, then the specified system — the user's spec or the preset found by ID (`reference/design_system/*/<theme-id>/design.md`). Never mix in other styles; never auto-pick a preset.
-- *Runnable templates* (a `design.md`, `sample_build.py`, `preview.jpg` and a kit theme each; one storyboard and build script fits all — `Kit(..., theme=…)` switches the whole look, cover included via `Page.cover`; copy the archetype page functions, replace the data, keep the grid numbers):
-  `academic/bright-blue-bento-briefing` (`"bright-blue"`, 亮藍資訊卡: bright, gradient numbers) · `academic/ink-ivory-briefing` (`"ink-ivory"`, 墨藍象牙: restrained, serif titles, hairline cards, no gradients) · `academic/sage-mist-briefing` (`"sage-mist"`, 霧綠: calm, rounded borderless cards) · `academic/ios-glass-briefing` (`"ios-glass"`, 玻璃: iOS 27-style glass over bright-blue layouts) · `academic/clear-briefing` (`"clear"`, 清透: one art direction — glass on a soft ground, rounded rectangles, pale feature cards, one solid hero band, same-hue tonal transitions, per-page source footers).
-- *Template:* convert the PPTX, study its style (colours, fonts, element traits, layouts, density), read special pages (cover, summary, dividers) for layouts and reusable components, then build with it.
-- *Style transfer:* analyse the reference's colours, fonts, layouts, components and element styles — look at a URL's visuals, not only its text — and reuse its illustrations, fonts and type hierarchy where possible.
-
-**Other formats.** Infographics, posters and single visuals: read `general-poster.md`, build a one- or few-page editable PPTD; for an image, still build in PPTD, then render.
-
-**Images.**
-1. Use images on body pages too, to show subjects, explain, give evidence or set a scene — analytical, technical and academic decks included (evidence photos of products, experiments, interfaces, sites); never reduce every page to text, colour blocks and shapes. Logos, icons, textures and tiny thumbnails do not count.
-2. Products, people, places, buildings, events, cases, interfaces, experiments and spaces get real images or screenshots first; generated images only when none can be found. Priority: the user's → official and credible sources → relevant search results → generated.
-3. Decide the image list, fetch it in one batch into `media/`, then design around the proportions — never stretched or blurry. No images added only to fill a quota; each serves the page's point.
-4. Icons: `python <skill_dir>/scripts/icons.py search <english words>` (1,000+ filled Tabler icons), placed as editable vectors (`page.icon` / `page.svg`, or `icons.py shape`); copy into `media/icons/` to edit or combine, or draw an SVG (`reference/icons.md`). Scenario and design-system icon rules take precedence.
-
-**Copy.**
-- Plain, concrete language: no stacked metaphors, slogans or abstract jargon (distribution, N-step argument, closed loop, deconstruction…); no AI phrasing ("not X, but Y", "X is Y", "why / how", "key takeaway", "N battlefronts"); no over-colloquial lines.
-- Public decks keep a professional register: the technical term glossed once (「非期望產出（碳排）」), claim titles on body pages, no rhetorical questions in body copy.
-- No trailing full stop on slide copy; every number has unit, year and scope; estimates are labelled.
-
-## Step 4 — validate
-1. **Lint**, fixing every error and every plausible warning (checks and fixes: `design-workflow.md` §6; estimates are conservative — confirm on the render). Hand-written pages are also checked against `pptd.md` for required fields, types, theme tokens and resource paths:
-   ```bash
-   python <skill_dir>/scripts/lint_pptd.py /abs/path/project/deck.pptd --min-font 18
+### Create (New Deck)
+1. **Plan → Gate 1 (`outline`)**: Build `plan/facts.md` (`F1, F2...` with unit/period/scope/confidence), compare 2–3 storylines (SCR default for analysis/decision/proposal), and write pyramid outline in `plan/storyboard.yaml` (`governing_claim` → part `claim`s → claim `title`s → `takeaway` ≤ 40 CJK chars). Verify:
+   ```sh
+   python <skill_dir>/scripts/storyboard.py check <deck>/plan/storyboard.yaml --stage outline
    ```
-2. **Rendered review** — required when the model reads images:
-   ```bash
-   python <skill_dir>/scripts/pptd2pptx.py /abs/path/project/deck.pptd --force
-   python <skill_dir>/scripts/render_pptx.py /abs/path/project/deck.pptx --cols 2      # --pages 2,3,8 while fixing
+2. **Layout → Gate 2 (`layout` + wireframe)**: Complete §3 template/design-system comprehension, then populate bento `layout`, `modules` (real draft copy/data), `brief.decor`, `brief.colors`, and 1 visual anchor per page. Check and visually inspect grayscale wireframe before styling:
+   ```sh
+   python <skill_dir>/scripts/storyboard.py check <deck>/plan/storyboard.yaml --stage layout
+   python <skill_dir>/scripts/storyboard.py wireframe <deck>/plan/storyboard.yaml --out <deck>/plan/wireframe --force
+   python <skill_dir>/scripts/pptd2pptx.py <deck>/plan/wireframe/wireframe.pptd --force
+   python <skill_dir>/scripts/render_pptx.py <deck>/plan/wireframe/wireframe.pptx --cols 3
    ```
-   Output: `.qa-images/overview.jpg` (P1…Pn in manifest order, each slide under its label strip), `overview-<k>.jpg` sheets of 6 slides for decks over 8 slides, `.qa-images/pages/<n>.png`, a PDF. (`export_images.py` is an optional online alternative.) Read the sheets — one tall overview of a long deck is scaled until the copy is illegible — confirm suspects on the full-size page, fix in the `.page` or `build.py`, re-run lint → convert → render until every page passes — never deliver before. Check each page for:
-   - **Basics** — sharp, undistorted images; no text over faces, products or logos; nothing outside the canvas; enough contrast (text vs ground, adjacent fills); consistent alignment, spacing, type scale and margins; no overflowing or hidden text; no orphans (1–2 characters on a last line) or line-initial punctuation; axis labels not skipped, legends not clipped, CJK labels in the right font; cards contrast with the ground and keep ≥ 16 px padding.
-   - **Design** — one visual anchor per page (chart, photo, icon group, big number) with the deck's 2–3 recurring motifs; in card mode each card composed of 2–3 element kinds and filled, at most one gradient feature card per page, one meaning per colour; one largest number per page, one meaning per icon, a breather page or hero band breaking the skeleton, decoration inside cards and clear of text, a closing page for live decks, one-clause subtitles and takeaways (`decoration.md` §6, §9).
-   - **Material and art direction** — when the user prefers an earlier version, its layout is kept and only the material changes; every block on the same material (glass: no data bare on the wallpaper), concentric corners, every decoration carrying data or linking pages; one shape language (rounded rectangles, circles only for data), radius scale, icon treatment, divider and surface set; same-hue tonal transitions kept on surfaces, tiles and lead numbers — fully flat reads cheap (`decoration.md` §10–11).
-   - **Main vs supporting** — appendix about three pages (glossary, data, methods & sources); side cards make one point instead of repeating the chart; the takeaway states the main finding; reveals in one place; one vocabulary; page references computed (`decoration.md` §12).
-   - **Readable charts** — ticks; average lines labelled with their values; quadrant names in their corners; coinciding points merged with a count; point names never overlapping (`free_spot`); reference lines broken behind labels; out-of-range points noted (`decoration.md` §12.1).
-3. Without image input, review structure over several rounds (bounds, long text, contrast, hierarchy, density) and say image QA was skipped.
-4. **Final pass** once the review passes — embeds fonts (PowerPoint) and writes the deliverable PDF; the summary reports `"fonts_embedded"`; then delete `.qa-images/`:
-   ```bash
-   python <skill_dir>/scripts/render_pptx.py /abs/path/project/deck.pptx --embed-fonts --pdf-to /abs/path/project/deck.pdf
-   ```
+3. **Build**:
+   - **Decks > 5 pages**: Write reproducible `<deck>/build.py` on `scripts/pptd_kit.py` driven by `plan/storyboard.yaml` (inspect APIs via Step 1C; adapt §3.2 `sample_build.py` idioms when using a theme).
+   - **Decks ≤ 5 pages**: Either `build.py` on `pptd_kit.py`, or hand-written `.page` files strictly following `reference/pptd.md` §1–§5.
+   - **Media & icons**: Body pages need real visual evidence (photos, interfaces, charts, diagrams — never text + color blocks alone). Source order: `user assets → official/credible → search → generated`; batch into `media/`, crop/frame to fit (never stretch). Icons: `python <skill_dir>/scripts/icons.py search <english words>` or custom SVG (`reference/icons.md`).
+   - **Speaker notes (`page.notes`)**: Required for `live`/`hybrid` decks or when asked (one concise paragraph/page with key numbers → PowerPoint notes pane); omit for `reading` unless asked.
+   - **Element animations (`.page` YAML `animations:` per `reference/pptd.md` §6 — not a `pptd_kit.Page` attr)**: Only on request or `live` decks needing staged disclosure (1–3 groups: `fade-in`, `fly-in`, `zoom-in`; none for `reading`/print). **Not exported to PPTX** — disclose if used.
 
-## Step 5 — deliver
-1. A self-contained project directory — never a manifest without its files:
-   ```text
-   deck/
-     deck.pptd   pages/*.page   media/*      # PPTD project
-     deck.pptx   deck.pdf                    # generated by default
-     build.py                                # when built with pptd_kit
-     plan/                                   # new decks: facts.md + storyboard.yaml (delete plan/wireframe/)
-   ```
-2. Always generate the `.pptx` after validation, even when the user only asked to create or edit; skip it only on an explicit PPTD-only request or a real blocker (report it and still deliver the PPTD project).
-3. Final reply: absolute clickable links to the project directory, the `.pptd`, `pages/` and `media/`, the `.pptx` and PDF, and `plan/storyboard.yaml` + `plan/facts.md` when made; mention `brief.assumptions`, 〔待填〕 placeholders and estimates that need confirming; end with one optional next step (edit `build.py` or the `.page` files and re-run lint → convert → render, or `npx open-kimi-ppt-skill serve` to view and edit).
-4. **Conversion** — `pptd2pptx.py` maps text and rich text, all preset shapes and custom paths, gradients and alpha, shadows, lines, images (local or http; cover / contain / crop), bar / pie / doughnut charts, tables with tableStyles, backgrounds and speaker notes to native editable objects; font families map to installed fonts via `FONT_MAP` (Liter → Segoe UI…), and East Asian faces follow the deck's script — `--lang auto` (default) detects Traditional / Simplified Chinese, Japanese or Korean and uses Microsoft JhengHei / Microsoft YaHei / Yu Gothic / Malgun Gothic (`--lang zh-TW|zh-CN|ja|ko` forces one); extend `FONT_MAP` / `EA_FONTS` for other families. A project directory works when it holds exactly one `.pptd`; `--force` overwrites; `--transition none` drops the default fade.
-   ```bash
-   python <skill_dir>/scripts/pptd2pptx.py /abs/path/project/deck.pptd --output /abs/path/project/deck.pptx --force
-   ```
-5. **Boundaries** — say so when relevant: element animations, groups, SmartArt and audio / video are not converted (`skip unsupported element …`); `pptd2pptx.py` does not embed fonts (the final render pass does, through PowerPoint — with LibreOffice only, the PPTX relies on installed fonts); the converter covers the kit's PPTD subset and common hand-written pages, so trust the render, not the assumption. Extend `pptd2pptx.py` generally (never deck-specifically) or tell the user.
-6. **Verify** the output exists and opened in the renderer; each slide has exactly one root-level fade transition in CT_Slide order (`cSld`, optional `clrMapOvr`, `transition`, optional `timing` / `extLst`) — the converter writes it so.
-7. **Legacy** `export_pptx.py` (Kimi's browser writer) fails with `no available pptx export plan`; use it only if the user reports the service works again, and never obtain, patch, recompile or bypass Kimi's WASM or signing.
-8. **Browser editor** — when the user wants to open or edit the project by hand: `npx open-kimi-ppt-skill serve` (Node 18+), then open `http://127.0.0.1:55173/` and authorise the whole project folder (Chromium for write access; folder upload is read-only). Its PPTX download hits the same server failure; image / PDF export work.
-9. **Speaker notes** (`notes` on a page): when the user asks, and for live talks (`brief.mode: live` / `hybrid`, a timed class or briefing) — `notes:` per page in the storyboard, one short paragraph with the page's point and its own numbers, set as `page.notes` in `build.py`; the converter puts them in PowerPoint's notes pane. Reading decks get none unless requested.
-10. **Element animations** (`page.animations`, `pptd.md` §6): only on request, or for clearly live decks where staged disclosure, process, cause and effect, pacing or impact benefit; 1–3 groups per page, simple effects (fade, fly, zoom); none for reading, self-study or print decks. They are separate from the slide fade and are not carried into the PPTX — tell the user when a deck relies on them.
-11. **Parallel tool calls** — write several page files per round and run independent commands together.
+### Edit / Replicate / Poster
+- **Edit**:
+  - **Existing PPTD project**: Read `deck.pptd` and edit `pages/*.page` (or `build.py`) directly; skip `.pptx` extraction and storyboard unless adding/reordering pages.
+  - **Existing `.pptx` file**: Inspect via §3.3 (`render_pptx.py ... --cols 2` + `python-pptx` or `zipfile`/XML extraction) into editable PPTD (`reference/pptd.md` §1–§5). Verify converted pages, then edit ONLY the requested scope (diff against rendered original if layout drifts). Skip storyboard unless adding or reordering pages.
+- **Replicate**: Measure 1:1 from source images/PDF (use grid lines/close-ups) using native PPTD shapes, `icons.py`/custom SVG, and cropped source photos. Skip storyboard.
+- **Poster / Infographic**: Read `reference/general-poster.md`; build a 1–few page editable PPTD project first, then validate, convert, and render.
+
+---
+
+## 6. Mandatory Verification Gates (Gates 3–5)
+
+Do not deliver until Gates 3–5 pass. Fix root causes in `plan/storyboard.yaml`, `build.py`, or `.page` files and repeat Gates 3–4 until clean.
+
+- **Gate 3 — Static Lint** (0 errors, resolve all plausible warnings; note estimates are conservative — confirm on rendered images):
+  ```sh
+  python <skill_dir>/scripts/lint_pptd.py /abs/deck/deck.pptd --min-font 18 --strict
+  ```
+- **Gate 4 — Convert & Rendered Visual QA** (mandatory when vision is available):
+  ```sh
+  python <skill_dir>/scripts/pptd2pptx.py /abs/deck/deck.pptd --force
+  python <skill_dir>/scripts/render_pptx.py /abs/deck/deck.pptx --cols 2   # use --pages 2,3,8 while iterating
+  ```
+  *(Flags: `--lang auto|zh-TW|zh-CN|ja|ko` sets `FONT_MAP`/`EA_FONTS`; `--transition none` drops fade; dir arg works for single `.pptd`. Extend `pptd2pptx.py` generally, never deck-specifically.)*  
+  Inspect `.qa-images/overview-<k>.jpg` (6 slides/sheet for > 8 slides) or `.qa-images/overview.jpg`, then verify every suspect slide at full resolution in `.qa-images/pages/<n>.png`. Fix in strict priority order:
+  1. Data accuracy, completeness, and evidence traceability (`facts.md` IDs, units, periods, caveats);
+  2. Canvas bounds, container overflow, and clipped text/legends;
+  3. Text/element overlaps and collisions;
+  4. Image sharpness, aspect ratio (no stretching), and no text over faces/products/logos;
+  5. Claim titles, one-clause takeaways, and consistent reveals;
+  6. Hierarchy, WCAG contrast, orphan lines / line-initial punctuation, alignment, and type scale;
+  7. Chart readability (ticks, labelled average lines, corner quadrant labels, merged coinciding points, `free_spot` labels, broken reference lines behind labels, out-of-range notes);
+  8. Visual anchor, material coherence, concentric corners, and tonal polish (`reference/decoration.md` §6, §9–§12).
+- **Gate 5 — Final Package & Cleanup** (run once Gate 4 passes):
+  ```sh
+  python <skill_dir>/scripts/render_pptx.py /abs/deck/deck.pptx --embed-fonts --pdf-to /abs/deck/deck.pdf
+  ```
+  Verify `deck.pptx` + `deck.pdf` exist and check `"fonts_embedded"` in the JSON summary (`false` under LibreOffice; `true` under PowerPoint). Then delete `.qa-images/` and `plan/wireframe/`.
+
+---
+
+## 7. Definition of Done
+
+Deliver a self-contained project directory (`deck.pptd`, `pages/*.page`, `media/*`, `deck.pptx`, `deck.pdf`, plus `build.py` and `plan/{facts.md, storyboard.yaml}` when generated). Skip `.pptx` only on an explicit PPTD-only request or a verified environment blocker (disclose blocker and still deliver the PPTD project).
+
+Final response MUST include:
+1. **Clickable absolute local links**: `<deck_dir>/`, `deck.pptd`, `pages/`, `media/`, `deck.pptx`, `deck.pdf`, and `plan/{facts.md, storyboard.yaml}` when created.
+2. **Required disclosures**: `brief.assumptions` (inferred defaults), `〔待填〕` placeholders, `推估` estimates, visual QA & `fonts_embedded` status (or if visual QA was skipped due to missing renderer/vision), and any offline PPTX converter limits hit (only `bar`/`column` and `pie`/`doughnut` charts; `element animations`, `groups`, `SmartArt`, `audio/video` are skipped; `export_images.py` is optional online-only).
+3. **One optional next step**: edit `build.py` or `pages/*.page` and re-run lint → convert → render, or launch the local browser editor (`node <repo_dir>/bin/open-kimi-ppt-skill.js serve` from this offline fork's repo checkout, or `npx open-kimi-ppt-skill serve` for the upstream npm package → `http://127.0.0.1:55173/`, using Chromium for write access; folder upload is read-only).

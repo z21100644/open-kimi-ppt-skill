@@ -12,7 +12,7 @@ Skill 内置多套设计系统，**仅在用户点名时使用**（自选设计�
 使用 open-kimi-ppt，主题用 pine-green-strategy，做一份 AI 战略咨询 PPT，12 页左右
 ```
 
-Agent 会读取对应 `design.md`（或补充目录下的同名 `.md`）作为唯一风格源。
+Agent 会读取对应 `skills/open-kimi-ppt/reference/design_system/<category>/<id>/design.md` 作为唯一风格源（所有 49 套设计系统均位于该目录下；对于可执行模板，还会一并查看同目录下的 `sample_build.py` 与 `preview.jpg`）。
 
 ## 可执行模板（简报系列）
 
